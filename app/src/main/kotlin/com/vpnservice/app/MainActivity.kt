@@ -47,6 +47,9 @@ class MainActivity : Activity() {
         web.loadUrl("file:///android_asset/index.html")
     }
 
+    @Suppress("DEPRECATION")
+    private fun askVpn(i: Intent) { startActivityForResult(i, 1) }
+
     private fun go() {
         val l = pending ?: return
         startForegroundService(Intent(this, VpnSvc::class.java).putExtra("link", l))
@@ -65,7 +68,7 @@ class MainActivity : Activity() {
             runOnUiThread {
                 pending = link
                 val i = VpnService.prepare(this@MainActivity)
-                if (i != null) @Suppress("DEPRECATION") startActivityForResult(i, 1) else go()
+                if (i != null) askVpn(i) else go()
             }
         }
         @JavascriptInterface fun disconnect() {
