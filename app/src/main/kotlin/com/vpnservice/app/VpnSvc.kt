@@ -51,6 +51,7 @@ class VpnSvc : VpnService() {
             key = Base64.encodeToString(b, Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP)
             sp.edit().putString("k", key).apply()
         }
+        try { go.Seq.setContext(applicationContext) } catch (_: Throwable) {}
         Libv2ray.initCoreEnv(filesDir.absolutePath, key)
         val b = Builder().setSession("VPN service").setMtu(1500)
             .addAddress("172.19.0.1", 30).addRoute("0.0.0.0", 0)
