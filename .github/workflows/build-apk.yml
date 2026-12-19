@@ -1,4 +1,4 @@
-name: Build VPN service APK
+name: Build VPN-service APK
 
 on:
   workflow_dispatch:
@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   build-apk:
-    name: Build VPN service (Debug APK)
+    name: Build VPN-service (Debug APK)
     runs-on: ubuntu-latest
 
     steps:
@@ -39,7 +39,7 @@ jobs:
           log-accepted-android-sdk-licenses: true
           packages: ''
 
-      - name: Accept Licenses & Install Android SDK 34
+      - name: Accept Licenses & Install Android SDK 35
         run: |
           set -euo pipefail
           SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
@@ -66,7 +66,7 @@ jobs:
             exit "$LIC_RC"
           fi
 
-          REQUIRED_PKGS=("platform-tools" "platforms;android-34" "build-tools;34.0.0")
+          REQUIRED_PKGS=("platform-tools" "platforms;android-35" "build-tools;35.0.0")
           set +o pipefail
           yes | "$SDKMANAGER_BIN" --install "${REQUIRED_PKGS[@]}"
           INST_RC=${PIPESTATUS[1]:-0}
@@ -88,16 +88,15 @@ jobs:
               exit 1
             fi
           done
-          echo "Android SDK 34 licenses accepted & packages verified."
+          echo "Android SDK 35 licenses accepted & packages verified."
 
-      - name: Setup Gradle Cache
+      - name: Setup Gradle 8.11.1
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
       
-      - name: Setup Gradle Wrapper
-        run: |
-          set -euo pipefail
-          chmod +x gradlew
-          ./gradlew --version --no-daemon
+      - name: Verify Gradle Installation
+        run: gradle --version --no-daemon
 
       - name: Ensure Debug Keystore
         run: |
@@ -117,12 +116,12 @@ jobs:
       - name: Validate Project Configuration
         run: |
           set -euo pipefail
-          ./gradlew tasks --no-daemon --stacktrace >/dev/null
+          gradle tasks --no-daemon --stacktrace >/dev/null
 
       - name: Build Debug APK
         run: |
           set -euo pipefail
-          ./gradlew assembleDebug --stacktrace --no-daemon
+          gradle assembleDebug --stacktrace --no-daemon
 
       - name: Verify Build Output
         id: verify_output
@@ -162,7 +161,7 @@ jobs:
               INSTALLED=$("$SDKMANAGER_BIN" --list_installed 2>&1 || true)
               echo "$INSTALLED"
               echo "--- Required Packages Check ---"
-              for pkg in "platform-tools" "platforms;android-34" "build-tools;34.0.0"; do
+              for pkg in "platform-tools" "platforms;android-35" "build-tools;35.0.0"; do
                 if ! grep -Fq "$pkg" <<< "$INSTALLED"; then
                   echo "MISSING PACKAGE: $pkg"
                 fi
@@ -190,7 +189,7 @@ jobs:
             cp "$PKG_FILE" "$ASSET_PATH"
             gh release create "build-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}" "$ASSET_PATH" \
               --target "${GITHUB_SHA}" \
-              --title "VPN service #${GITHUB_RUN_NUMBER}" \
+              --title "VPN-service #${GITHUB_RUN_NUMBER}" \
               --notes "Built automatically by CTA APK BUILD" \
               --latest
           fi
