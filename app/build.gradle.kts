@@ -24,19 +24,14 @@ android {
     kotlinOptions { jvmTarget = "17" }
 }
 
-// Xray core (libv2ray.aar) is downloaded automatically at build time
+// Xray core (libv2ray.aar): downloaded once at configuration time so it is on the compile classpath
 val xrayAar = file("libs/libv2ray.aar")
-val fetchXray = tasks.register("fetchXray") {
-    outputs.file(xrayAar)
-    doLast {
-        if (!xrayAar.exists() || xrayAar.length() < 1_000_000L) {
-            xrayAar.parentFile.mkdirs()
-            URL("https://github.com/2dust/AndroidLibXrayLite/releases/download/v26.12.11/libv2ray.aar")
-                .openStream().use { i -> xrayAar.outputStream().use { o -> i.copyTo(o) } }
-        }
-    }
+if (!xrayAar.exists() || xrayAar.length() < 1_000_000L) {
+    xrayAar.parentFile.mkdirs()
+    URL("https://github.com/2dust/AndroidLibXrayLite/releases/download/v26.12.11/libv2ray.aar")
+        .openStream().use { input -> xrayAar.outputStream().use { out -> input.copyTo(out) } }
 }
 
 dependencies {
-    implementation(files(xrayAar).builtBy(fetchXray))
+    implementation(files("libs/libv2ray.aar"))
 }
