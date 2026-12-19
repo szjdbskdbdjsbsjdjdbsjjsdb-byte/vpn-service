@@ -1,0 +1,130 @@
+package com.vpnservice.app;
+
+import android.Manifest;
+import android.annotation.SuppressLint;
+import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
+import android.net.VpnService;
+import android.os.Build;
+import android.os.Bundle;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+
+import org.json.JSONObject;
+
+import java.net.InetSocketAddress;
+import java.net.Socket;
+
+public class MainActivity extends Activity {
+    private WebView web;
+    private String pending;
+
+    @SuppressLint({"SetJavaScriptEnabled", "JavascriptInterface"})
+    @Override
+    protected void onCreate(Bundle s) {
+        super.onCreate(s);
+        if (Build.VERSION.SDK_INT >= 33) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 2);
+        }
+        web = new WebView(this);
+        setContentView(web);
+        web.getSettings().setJavaScriptEnabled(true);
+        web.getSettings().setDomStorageEnabled(true);
+        web.setBackgroundColor(0xFF0F1226);
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                Uri u = r.getUrl();
+                String sc = u.getScheme();
+                if ("http".equals(sc) || "https".equals(sc)) {
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) { }
+                    return true;
+                }
+                return false;
+            }
+        });
+        web.addJavascriptInterface(new Bridge(), "Android");
+        VpnSvc.listener = new VpnSvc.Listener() {
+            @Override
+            public void on(final String st, final String m) {
+                runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        web.evaluateJavascript("window.onVpn&&window.onVpn(" + JSONObject.quote(st)
+                                + "," + JSONObject.quote(m) + ")", null);
+                    }
+                });
+            }
+        };
+        web.loadUrl("file:///android_asset/index.html");
+    }
+
+    private void go() {
+        if (pending == null) return;
+        startForegroundService(new Intent(this, VpnSvc.class).putExtra("link", pending));
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    protected void onActivityResult(int r, int c, Intent d) {
+        super.onActivityResult(r, c, d);
+        if (r == 1) {
+            if (c == RESULT_OK) go(); else VpnSvc.emit("off", "");
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        VpnSvc.listener = null;
+        super.onDestroy();
+    }
+
+    public class Bridge {
+        @JavascriptInterface
+        public void connect(final String link) {
+            runOnUiThread(new Runnable() {
+                @SuppressWarnings("deprecation")
+                @Override public void run() {
+                    pending = link;
+                    Intent i = VpnService.prepare(MainActivity.this);
+                    if (i != null) startActivityForResult(i, 1); else go();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void disconnect() {
+            startService(new Intent(MainActivity.this, VpnSvc.class).setAction("stop"));
+        }
+
+        @JavascriptInterface
+        public boolean isConnected() { return VpnSvc.running; }
+
+        @JavascriptInterface
+        public void ping(final String id, final String host, final int port) {
+            new Thread(new Runnable() {
+                @Override public void run() {
+                    int ms = -1;
+                    try {
+                        Socket so = new Socket();
+                        long t = System.nanoTime();
+                        so.connect(new InetSocketAddress(host, port), 4000);
+                        ms = (int) Math.max(1, (System.nanoTime() - t) / 1000000);
+                        so.close();
+                    } catch (Exception ignored) { }
+                    StringBuilder sb = new StringBuilder();
+                    for (char ch : id.toCharArray()) if (Character.isLetterOrDigit(ch)) sb.append(ch);
+                    final String k = sb.toString();
+                    final int fms = ms;
+                    runOnUiThread(new Runnable() {
+                        @Override public void run() {
+                            web.evaluateJavascript("window.__pg&&window.__pg['" + k + "']&&window.__pg['" + k + "'](" + fms + ")", null);
+                        }
+                    });
+                }
+            }).start();
+        }
+    }
+}

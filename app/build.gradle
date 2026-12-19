@@ -1,0 +1,66 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.vpnservice.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.vpnservice.app'
+        minSdk 26
+        targetSdk 33
+        versionCode 1
+        versionName '1.0'
+        ndk {
+            abiFilters 'arm64-v8a', 'armeabi-v7a'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+// Xray core: download libv2ray.aar once, unpack classes.jar + native libs
+def xrayJar = file('libs/libv2ray-classes.jar')
+def soArm64 = file('src/main/jniLibs/arm64-v8a/libgojni.so')
+def soArm32 = file('src/main/jniLibs/armeabi-v7a/libgojni.so')
+if (!xrayJar.exists() || !soArm64.exists() || !soArm32.exists()) {
+    xrayJar.parentFile.mkdirs()
+    def tmp = new File(xrayJar.parentFile, 'libv2ray.aar.tmp')
+    def buf = new byte[65536]
+    def url = new URL('https://github.com/2dust/AndroidLibXrayLite/releases/download/v26.12.11/libv2ray.aar')
+    def input = url.openStream()
+    try {
+        def out = new FileOutputStream(tmp)
+        try {
+            int n
+            while ((n = input.read(buf)) != -1) { out.write(buf, 0, n) }
+        } finally { out.close() }
+    } finally { input.close() }
+    def zin = new java.util.zip.ZipInputStream(new FileInputStream(tmp))
+    try {
+        def entry
+        while ((entry = zin.getNextEntry()) != null) {
+            File target = null
+            if (entry.name == 'classes.jar') target = xrayJar
+            else if (entry.name == 'jni/arm64-v8a/libgojni.so') target = soArm64
+            else if (entry.name == 'jni/armeabi-v7a/libgojni.so') target = soArm32
+            if (target != null) {
+                target.parentFile.mkdirs()
+                def o = new FileOutputStream(target)
+                try {
+                    int n
+                    while ((n = zin.read(buf)) != -1) { o.write(buf, 0, n) }
+                } finally { o.close() }
+            }
+        }
+    } finally { zin.close() }
+    tmp.delete()
+}
+
+dependencies {
+    implementation files('libs/libv2ray-classes.jar')
+}
