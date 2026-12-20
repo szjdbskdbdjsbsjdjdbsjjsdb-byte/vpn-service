@@ -4,105 +4,168 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>VPN service</title>
-<meta name="claude:search" content="تطبيق واجهة VPN لإدارة كواد VLESS. تلصق رابط vless:// فيتم تحليله وحفظه في قائمة سيرفرات، مع زر اتصال كبير وألوان متدرجة داكنة. يشبه تطبيقات v2rayNG وHiddify من حيث إدارة الإعدادات.">
+<meta name="claude:search" content="تطبيق VPN service لإدارة كواد VLESS بواجهة بنفسجية داكنة: زر اتصال دائري كبير، بطاقة حالة السيرفر والبنق، قائمة سيرفرات محفوظة مع تعديل ومشاركة وحذف، وشريط تنقل سفلي. تشبه تطبيقات v2rayNG وHiddify.">
 <style>
-:root{--bg1:#0f1226;--bg2:#1b1040;--card:rgba(255,255,255,.07);--tx:#f2f3ff;--mut:#9ea3c7;--a:#7c5cff;--b:#22d3ee;--ok:#34d399;--bad:#fb7185;--bd:rgba(255,255,255,.12);color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-:root[data-theme="light"]{--bg1:#eef0ff;--bg2:#f7eaff;--card:rgba(255,255,255,.8);--tx:#1c1b33;--mut:#5d6089;--bd:rgba(0,0,0,.1);color-scheme:light}
-@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg1:#eef0ff;--bg2:#f7eaff;--card:rgba(255,255,255,.8);--tx:#1c1b33;--mut:#5d6089;--bd:rgba(0,0,0,.1);color-scheme:light}}
-*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#0b0614;--card:rgba(40,22,72,.55);--bd:rgba(150,110,255,.35);--tx:#f4f0ff;--mut:#a79bc9;--pu:#8b5cf6;--pu2:#6d3df0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;min-height:100vh;background:linear-gradient(160deg,var(--bg1),var(--bg2));color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
-.w{max-width:480px;margin:0 auto;padding:18px 16px 40px}
-h1{font-size:20px;margin:4px 0 2px;display:flex;align-items:center;gap:8px}
-.sub{color:var(--mut);font-size:13px;margin:0 0 18px}
-.hero{text-align:center;padding:18px 0 8px}
-.btn-c{width:150px;height:150px;border-radius:50%;border:0;cursor:pointer;color:#fff;font-size:16px;font-weight:700;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 0 0 10px rgba(124,92,255,.15),0 0 40px rgba(124,92,255,.5);transition:.3s}
-.btn-c.on{background:linear-gradient(135deg,#10b981,#34d399);box-shadow:0 0 0 10px rgba(52,211,153,.15),0 0 40px rgba(52,211,153,.5)}
-.btn-c.wait{opacity:.7}
-.btn-c svg{display:block;margin:0 auto 6px}
-.st{margin-top:18px;font-size:15px;font-weight:600}
-.st small{display:block;color:var(--mut);font-weight:400;margin-top:4px;direction:ltr}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px;margin-top:16px;backdrop-filter:blur(8px)}
-.card h2{font-size:15px;margin:0 0 10px}
-textarea{width:100%;min-height:78px;border-radius:12px;border:1px solid var(--bd);background:rgba(0,0,0,.2);color:var(--tx);padding:10px;font-size:13px;direction:ltr;resize:vertical;font-family:ui-monospace,Menlo,monospace}
-:root[data-theme="light"] textarea{background:rgba(255,255,255,.7)}
-.row{display:flex;gap:8px;margin-top:10px}
-.pb{flex:1;border:0;border-radius:12px;padding:11px;font-weight:700;color:#fff;cursor:pointer;font-size:14px;background:linear-gradient(135deg,var(--a),var(--b))}
-.sb{border:1px solid var(--bd);background:transparent;color:var(--tx);border-radius:12px;padding:11px 14px;cursor:pointer;font-size:14px}
-.msg{font-size:13px;margin-top:8px;min-height:18px}
-.msg.e{color:var(--bad)}.msg.o{color:var(--ok)}
-.sv{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;border:1px solid var(--bd);margin-top:8px;cursor:pointer;transition:.2s}
-.sv.sel{border-color:var(--b);background:rgba(34,211,238,.1)}
-.dot{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-weight:800;color:#fff;flex:none;background:linear-gradient(135deg,var(--a),#ec4899)}
-.inf{flex:1;min-width:0}
-.nm{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dt{font-size:12px;color:var(--mut);direction:ltr;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tags{margin-top:4px;display:flex;gap:4px;flex-wrap:wrap}
-.tg{font-size:10px;padding:2px 7px;border-radius:99px;background:rgba(124,92,255,.25);direction:ltr}
-.x{background:none;border:0;color:var(--bad);font-size:18px;cursor:pointer;padding:6px}
-.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.hd h2{margin:0}.hb{display:flex;gap:6px}.sm{padding:6px 10px;font-size:12px}
-.sgw{display:flex;flex-direction:column;align-items:center;gap:3px;flex:none;min-width:42px}
-.sg{display:flex;align-items:flex-end;gap:2px;height:18px}
-.sg i{width:5px;border-radius:2px;opacity:.25}.sg.l0 i{opacity:.9}
-.sg i:nth-child(1){background:#ff1f1f;box-shadow:0 0 8px #ff1f1f}.sg i:nth-child(2){background:#ff6a00;box-shadow:0 0 8px #ff6a00}.sg i:nth-child(3){background:#ffd500;box-shadow:0 0 8px #ffd500}.sg i:nth-child(4){background:#00e050;box-shadow:0 0 8px #00e050}
-.sg i:nth-child(1){height:5px}.sg i:nth-child(2){height:9px}.sg i:nth-child(3){height:13px}.sg i:nth-child(4){height:18px}
+body{margin:0;min-height:100vh;color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:radial-gradient(ellipse at 50% 0%,#3a1a78 0%,transparent 55%),radial-gradient(ellipse at 100% 60%,#2a1060 0%,transparent 50%),var(--bg);background-attachment:fixed}
+.app{max-width:480px;margin:0 auto;padding:14px 14px 110px}
+.top{display:flex;direction:ltr;justify-content:space-between;align-items:flex-start;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;direction:ltr}
+.bt b{display:block;font-size:24px;letter-spacing:1px;line-height:1.1}
+.bt b span{color:#b98cff}
+.bt small{display:block;font-size:10px;letter-spacing:1.5px;color:var(--mut);margin-top:4px}
+.tsg{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 12px;border-radius:16px;background:var(--card);border:1px solid var(--bd);flex:none}
+.sg{display:flex;align-items:flex-end;gap:4px;height:34px}
+.sg i{width:9px;border-radius:3px;opacity:.25}
+.sg.l0 i{opacity:.9}
+.sg i:nth-child(1){height:10px;background:#ff1f1f;box-shadow:0 0 8px #ff1f1f}
+.sg i:nth-child(2){height:18px;background:#ff6a00;box-shadow:0 0 8px #ff6a00}
+.sg i:nth-child(3){height:26px;background:#ffd500;box-shadow:0 0 8px #ffd500}
+.sg i:nth-child(4){height:34px;background:#00e050;box-shadow:0 0 8px #00e050}
 .sg.l1 i:nth-child(-n+1){opacity:1}
 .sg.l2 i:nth-child(-n+2){opacity:1}
 .sg.l3 i:nth-child(-n+3){opacity:1}
 .sg.l4 i:nth-child(-n+4){opacity:1}
 .pg{font-size:11px;color:var(--mut);direction:ltr;white-space:nowrap}
-.dev{margin-top:16px;font-size:17px;font-weight:800;color:#0a8f3c}
-.sup{margin-top:18px;text-align:center}.sup-t{font-size:13px;color:var(--mut);margin-bottom:10px}
-.ig{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;color:#fff;text-decoration:none;font-size:13px;font-weight:700;direction:ltr;background:linear-gradient(45deg,#f09433,#dc2743,#bc1888);box-shadow:0 4px 14px rgba(220,39,67,.4)}
-.top{display:flex;direction:ltr;justify-content:space-between;align-items:flex-start;gap:12px}
-.tl{direction:rtl;text-align:right;flex:1;min-width:0}
-.tsg{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 12px;border-radius:16px;background:var(--card);border:1px solid var(--bd);flex:none}
-.tsg .sg{height:34px;gap:4px}
-.tsg .sg i{width:9px;border-radius:3px}
-.tsg .sg i:nth-child(1){height:10px}.tsg .sg i:nth-child(2){height:18px}.tsg .sg i:nth-child(3){height:26px}.tsg .sg i:nth-child(4){height:34px}
-.empty{color:var(--mut);font-size:13px;text-align:center;padding:14px}
-.note{font-size:12px;color:var(--mut);line-height:1.7;margin-top:16px;padding:12px;border-radius:12px;border:1px dashed var(--bd)}
+.view{display:none}.view.on{display:block}
+.hero{display:flex;justify-content:center;margin:22px 0 18px}
+.cb{width:210px;height:210px;border-radius:50%;border:0;padding:9px;cursor:pointer;background:linear-gradient(135deg,#5b8cff,#a06bff);box-shadow:0 0 0 7px rgba(139,92,246,.18),0 0 46px rgba(139,92,246,.55);transition:.3s}
+.in{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 30% 25%,#a98bff,#5b3df5);color:#fff;font-weight:800;font-size:20px;transition:.3s}
+.cb.on{box-shadow:0 0 0 7px rgba(80,220,160,.18),0 0 46px rgba(80,220,160,.5)}
+.cb.on .in{background:radial-gradient(circle at 30% 25%,#a6f3cb,#2fa56b);color:#0a5a33}
+.cb.wait{opacity:.65}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:14px;margin-top:14px;backdrop-filter:blur(8px)}
+.stat{display:flex;padding:14px 4px}
+.stat .c{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;padding:0 4px;text-align:center;min-width:0}
+.stat .c+.c{border-right:1px solid var(--bd)}
+.stat b{font-size:14px}
+.stat svg{color:#b98cff}
+.sn{font-size:12px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr}
+.pv{font-size:22px;font-weight:800;direction:ltr}
+.stat small{font-size:11px;color:var(--mut);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bd{font-size:12px;font-weight:700;padding:3px 14px;border-radius:99px;background:rgba(255,255,255,.1);color:var(--mut)}
+.bd.on{background:rgba(52,211,153,.18);color:#34d399}
+.bd.wait{color:#facc15}
+.dt{width:8px;height:8px;border-radius:50%;background:#6b6485;display:inline-block}
+.dt.on{background:#22e07a}
+.c1{color:#ff4d4d}.c2{color:#ff8a1f}.c3{color:#ffd500}.c4{color:#2de37a}
+.sh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.sh h2{margin:0;font-size:22px;line-height:1.2}
+.mut{color:var(--mut);font-size:13px;margin:6px 0 12px}
+.sr{display:flex;align-items:center;gap:8px;flex:none}
+.cn{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;font-weight:800;color:#b98cff}
+.pill{border:1px solid var(--bd);background:var(--pu2);color:#fff;border-radius:99px;padding:8px 14px;font-size:13px;cursor:pointer}
+.sv{border:1px solid var(--bd);border-radius:18px;padding:14px;margin-top:10px;background:rgba(20,10,40,.6);cursor:pointer}
+.sv.sel{border-color:#a98bff;box-shadow:0 0 0 1px #a98bff,0 0 18px rgba(139,92,246,.4)}
+.nm{font-size:19px;font-weight:800;direction:ltr;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pi{color:var(--mut);font-size:13px;margin:6px 0 10px;direction:ltr;text-align:right}
+.acts{display:flex;gap:8px}
+.acts button{flex:1;border:1px solid var(--bd);background:rgba(255,255,255,.08);color:var(--tx);border-radius:99px;padding:8px 4px;font-size:13px;cursor:pointer}
+.acts .red{color:#ff6b81}
+.row2{display:flex;gap:10px;margin-top:14px}
+.pb,.sb{flex:1;border-radius:99px;padding:14px 8px;font-size:15px;font-weight:700;cursor:pointer;color:#fff;border:1px solid var(--bd)}
+.pb{background:linear-gradient(135deg,#7c4dff,#6d3df0);border:0}
+.sb{background:rgba(255,255,255,.1)}
+.empty{color:var(--mut);font-size:13px;text-align:center;padding:16px}
+textarea{width:100%;min-height:120px;border-radius:14px;border:1px solid var(--bd);background:rgba(0,0,0,.3);color:var(--tx);padding:10px;font-size:13px;direction:ltr;resize:vertical;font-family:ui-monospace,Menlo,monospace}
+.card h2{font-size:18px;margin:0 0 10px}
+.ig{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:99px;color:#fff;text-decoration:none;font-size:14px;font-weight:700;direction:ltr;background:linear-gradient(45deg,#f09433,#dc2743,#bc1888);box-shadow:0 4px 14px rgba(220,39,67,.4)}
+.dev{margin-top:18px;text-align:center;font-size:17px;font-weight:800;color:#0a8f3c}
+.center{text-align:center}
+.set{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--bd);gap:10px}
+.set:last-child{border:0}
+.set button{border:1px solid var(--bd);background:var(--pu2);color:#fff;border-radius:99px;padding:8px 16px;font-size:13px;cursor:pointer}
+.nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:456px;margin:0 auto;display:flex;background:rgba(24,12,48,.92);border:1px solid var(--bd);border-radius:28px;padding:8px;backdrop-filter:blur(10px);z-index:5}
+.nav button{flex:1;border:0;background:transparent;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;padding:6px 0;cursor:pointer;border-radius:20px}
+.nav button.on{color:#fff;font-weight:800}
+.nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;padding:18px;z-index:10}
+.modal.on{display:flex}
+.mb{width:100%;max-width:440px;background:#1a0d33;border:1px solid var(--bd);border-radius:22px;padding:16px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));background:#2a1560;border:1px solid var(--bd);padding:10px 18px;border-radius:99px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:20;max-width:90%;text-align:center}
+#toast.on{opacity:1}#toast.e{color:#ff8a99}#toast.o{color:#34d399}
 </style>
 </head>
 <body>
-<div class="w">
-  <div class="top"><div class="tl"><h1>🛡️ VPN service</h1>
-  <p class="sub">أضف كواد VLESS وإدارة السيرفرات بسهولة</p></div><div class="tsg" id="tsg"></div></div>
-
-  <div class="hero">
-    <button class="btn-c" id="cb" type="button">
-      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/></svg>
-      <span id="cl">اتصال</span>
-    </button>
-    <div class="st"><span id="stt">غير متصل</span><small id="sts">اختر سيرفر أول</small></div>
-  </div>
-
-  <div class="card">
-    <h2>➕ إضافة كود VLESS</h2>
-    <textarea id="inp" placeholder="vless://uuid@host:443?type=ws&security=tls&sni=example.com#اسم"></textarea>
-    <div class="row">
-      <button class="pb" id="add" type="button">إضافة</button>
-      <button class="sb" id="paste" type="button">لصق</button>
+<div class="app">
+  <div class="top">
+    <div class="brand">
+      <svg width="46" height="46" viewBox="0 0 24 24"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><path fill="url(#g)" d="M12 2 4 5.5v5.6c0 4.6 3.2 8.9 8 10.4 4.8-1.5 8-5.8 8-10.4V5.5z"/><path fill="#0b0614" d="m10.6 14.6-2.4-2.4 1.1-1.1 1.3 1.3 3.7-3.7 1.1 1.1z"/></svg>
+      <div class="bt"><b>VPN <span>service</span></b><small>SECURE / PRIVATE / FAST</small></div>
     </div>
-    <div class="msg" id="msg"></div>
+    <div class="tsg" id="tsg"></div>
   </div>
 
-  <div class="card">
-    <div class="hd"><h2>🌐 السيرفرات <span id="cnt" style="color:var(--mut);font-weight:400"></span></h2><div class="hb"><button class="sb sm" id="srt" type="button">ترتيب: الأسرع</button><button class="sb sm" id="tst" type="button">⚡ فحص</button></div></div>
-    <div id="list"></div>
-  </div>
+  <section class="view on" id="v-home">
+    <div class="hero"><button class="cb" id="cb" type="button"><span class="in">
+      <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5.5v5.6c0 4.6 3.2 8.9 8 10.4 4.8-1.5 8-5.8 8-10.4V5.5z"/><circle cx="12" cy="11" r="2"/><path d="M12 13v3"/></svg>
+      <span id="cl">اتصال</span></span></button></div>
 
-  <div class="note">🔒 داخل التطبيق (APK) الاتصال حقيقي: كل إنترنت الجوال يمر عبر سيرفر VLESS المختار. بمعاينة المتصفح يكون الزر محاكاة فقط.</div>
-  <div class="sup"><div class="sup-t">🎧 الدعم الفني</div><a class="ig" href="https://www.instagram.com/al_crbc1/" target="_blank" rel="noopener noreferrer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg><span>@al_crbc1</span></a><div class="dev">مبرمج صالح</div></div>
+    <div class="card stat">
+      <div class="c"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><rect x="9" y="14" width="3" height="7" rx="1" opacity=".5"/><rect x="14" y="10" width="3" height="11" rx="1" opacity=".7"/><rect x="19" y="5" width="3" height="16" rx="1"/><rect x="4" y="17" width="3" height="4" rx="1" opacity=".3"/></svg><b>حالة الاتصال</b><span class="bd" id="bd">غير متصل</span><small id="ps">الحالة: —</small></div>
+      <div class="c"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><b>PING</b><span class="pv" id="pv">—</span><small id="pl">—</small></div>
+      <div class="c"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/></svg><b>السيرفر</b><span class="sn" id="sn">—</span><i class="dt" id="sd"></i></div>
+    </div>
+
+    <div class="card">
+      <div class="sh">
+        <div><h2>السيرفرات المحفوظة</h2></div>
+        <div class="sr"><span class="cn" id="cnt">0</span><button class="pill" id="srt" type="button">ترتيب: الأسرع</button></div>
+      </div>
+      <p class="mut">اختر سيرفراً للاتصال أو شاركه أو عدّله</p>
+      <div id="list"></div>
+      <div class="row2"><button class="pb" id="goadd" type="button">＋ إضافة سيرفر</button><button class="sb" id="pst" type="button">لصق من الحافظة</button></div>
+    </div>
+    <div class="dev">مبرمج صالح</div>
+  </section>
+
+  <section class="view" id="v-add">
+    <div class="card"><h2>➕ إضافة كود VLESS</h2>
+      <textarea id="inp" placeholder="vless://uuid@host:443?type=ws&security=tls&sni=example.com#اسم"></textarea>
+      <div class="row2"><button class="pb" id="add" type="button">إضافة</button><button class="sb" id="pst2" type="button">لصق</button></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-dev">
+    <div class="card center"><h2>🎧 الدعم الفني</h2>
+      <p class="mut">للمساعدة أو الاستفسار تواصل معي على انستغرام</p>
+      <a class="ig" href="https://www.instagram.com/al_crbc1/" target="_blank" rel="noopener noreferrer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg><span>@al_crbc1</span></a>
+      <div class="dev">مبرمج صالح</div>
+    </div>
+  </section>
+
+  <section class="view" id="v-set">
+    <div class="card"><h2>⚙️ الضبط</h2>
+      <div class="set"><span>ترتيب السيرفرات</span><button id="srt2" type="button">الأسرع</button></div>
+      <div class="set"><span>فحص كل السيرفرات</span><button id="tst" type="button">⚡ فحص</button></div>
+      <div class="set"><span>حذف كل السيرفرات</span><button id="clr" type="button" style="background:#b4233f">حذف الكل</button></div>
+    </div>
+  </section>
 </div>
+
+<nav class="nav">
+  <button class="on" data-v="home" type="button"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>الرئيسية</button>
+  <button data-v="add" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>إضافة</button>
+  <button data-v="dev" type="button"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.8 0 4.5 1.9 4.5 5"/></svg>المطورين</button>
+  <button data-v="set" type="button"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>الضبط</button>
+</nav>
+
+<div class="modal" id="md"><div class="mb"><h2 style="margin:0 0 10px;font-size:18px">تعديل السيرفر</h2>
+  <textarea id="ed"></textarea>
+  <div class="row2"><button class="pb" id="edsave" type="button">حفظ</button><button class="sb" id="edcancel" type="button">إلغاء</button></div>
+</div></div>
+<div id="toast"></div>
 
 <script>
 (function(){
-var KEY="vless_servers_v1",servers=[],sel=null,state="off";
+var KEY="vless_servers_v1",servers=[],sel=null,state="off",sortMode="ping",editId=null,busy=false;
 var $=function(i){return document.getElementById(i)};
 try{var s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){servers=s.list||[];sel=s.sel||null}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({list:servers,sel:sel}))}catch(e){}}
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function toast(t,c){var e=$("toast");e.textContent=t;e.className="on "+(c||"");clearTimeout(toast.t);toast.t=setTimeout(function(){e.className=""},2600)}
 function parse(l){
   l=l.trim();
   var m=l.match(/^vless:\/\/([^@\s]+)@(\[[^\]]+\]|[^:\/?#\s]+):(\d+)\/?\??([^#\s]*)#?(.*)$/i);
@@ -112,61 +175,112 @@ function parse(l){
   var port=+m[3];if(port<1||port>65535)return null;
   return{id:Date.now()+Math.random().toString(36).slice(2,6),link:l,uuid:m[1],host:m[2],port:port,name:name||m[2],net:p.get("type")||"tcp",sec:p.get("security")||"none",sni:p.get("sni")||"",flow:p.get("flow")||""};
 }
-function render(){
-  $("cnt").textContent=servers.length?"("+servers.length+")":"";
-  var h="";
-  if(!servers.length)h='<div class="empty">ما في سيرفرات، الصق كود VLESS فوق</div>';
-  view().forEach(function(v){
-    var tg='<span class="tg">'+esc(v.net)+'</span><span class="tg">'+esc(v.sec)+'</span>'+(v.flow?'<span class="tg">'+esc(v.flow)+'</span>':'');
-    h+='<div class="sv'+(v.id===sel?' sel':'')+'" data-id="'+v.id+'"><div class="dot">'+esc(v.name.trim().charAt(0).toUpperCase()||"V")+'</div><div class="inf"><div class="nm">'+esc(v.name)+'</div><div class="dt">'+esc(v.host)+':'+v.port+'</div><div class="tags">'+tg+'</div></div>'+pgt(v)+'<button class="x" data-del="'+v.id+'" type="button" aria-label="حذف">✕</button></div>';
-  });
-  $("list").innerHTML=h;
-  var cur=servers.filter(function(v){return v.id===sel})[0];
-  $("sts").textContent=cur?cur.name+" · "+cur.host:"اختر سيرفر أول";topSig(cur);
-}
-var sortMode="ping";window.onVpn=function(s,m){if(s==="on"){state="on";$("cb").className="btn-c on";$("cl").textContent="قطع";$("stt").textContent="متصل";$("stt").style.color="var(--ok)"}else{setOff();if(s==="error")msg(m||"فشل الاتصال","e")}};if(window.Android&&Android.isConnected())setTimeout(function(){window.onVpn("on","")},0);
-function ptxt(v){return v&&v.ping>0?v.ping+" ms":(v&&v.ping===-1?"timeout":"—")}
-function pgt(v){var l=lvl(v.ping),c=["var(--mut)","#ff1f1f","#ff6a00","#e6b800","#00c853"][l];return '<div class="pg" style="color:'+c+';font-weight:700;flex:none;min-width:48px;text-align:center">'+ptxt(v)+'</div>'}
-function topSig(v){var l=v?lvl(v.ping):0;$("tsg").innerHTML='<div class="sg l'+l+'"><i></i><i></i><i></i><i></i></div><div class="pg">'+ptxt(v)+'</div>'}
+function cur(){return servers.filter(function(v){return v.id===sel})[0]}
 function lvl(p){return p>0?(p<=150?4:p<=300?3:p<=600?2:1):(p===-1?1:0)}
-function sig(v){var l=lvl(v.ping),t=v.ping>0?v.ping+" ms":(v.ping===-1?"timeout":"—");return '<div class="sgw"><div class="sg l'+l+'"><i></i><i></i><i></i><i></i></div><div class="pg">'+t+'</div></div>'}
+function ptxt(v){return v&&v.ping>0?v.ping+" ms":(v&&v.ping===-1?"timeout":"—")}
+function plab(v){var l=v?lvl(v.ping):0;return v&&v.ping>0?["","ضعيف","متوسط","جيد","ممتاز"][l]:(v&&v.ping===-1?"لا يستجيب":"—")}
 function rank(v){return v.ping>0?v.ping:(v.ping===-1?1e6:2e6)}
 function view(){var a=servers.slice();if(sortMode==="ping")a.sort(function(x,y){return rank(x)-rank(y)});return a}
-function one(v){if(window.Android){return new Promise(function(res){var k=Math.random().toString(36).slice(2);window.__pg=window.__pg||{};window.__pg[k]=res;Android.ping(k,v.host,v.port)})}return new Promise(function(res){var t0=performance.now(),c=new AbortController(),tm=setTimeout(function(){c.abort()},4000);function fin(){clearTimeout(tm);res(c.signal.aborted?-1:Math.round(performance.now()-t0))}fetch("https://"+v.host+":"+v.port+"/",{mode:"no-cors",cache:"no-store",signal:c.signal}).then(fin,fin)})}
-function ping(v){return one(v).then(function(a){if(a===-1)return a;return one(v).then(function(b){var d=b===-1?a:Math.min(a,b);return (d<5&&!window.Android)?-2:d})})}
-var busy=false;
-function testAll(){if(busy||!servers.length)return;busy=true;$("tst").textContent="جاري الفحص...";Promise.all(servers.map(function(v){return ping(v).then(function(p){v.ping=p})})).then(function(){busy=false;$("tst").textContent="⚡ فحص";save();render();if(servers.every(function(v){return v.ping===-2}))msg("الفحص غير متاح بهذي البيئة، يشتغل داخل الـ APK","e")})}
-$("tst").onclick=testAll;
-$("srt").onclick=function(){sortMode=sortMode==="ping"?"add":"ping";$("srt").textContent=sortMode==="ping"?"ترتيب: الأسرع":"ترتيب: الإضافة";render()};
-function msg(t,c){var m=$("msg");m.textContent=t;m.className="msg "+(c||"")}
-$("add").onclick=function(){
-  var lines=$("inp").value.split(/\s+/).filter(Boolean),ok=0,bad=0;
-  lines.forEach(function(l){
-    var p=parse(l);
-    if(p){if(!servers.some(function(v){return v.link===p.link})){servers.push(p);if(!sel)sel=p.id;ok++}}else bad++;
+function topSig(v){var l=v?lvl(v.ping):0;$("tsg").innerHTML='<div class="sg l'+l+'"><i></i><i></i><i></i><i></i></div><div class="pg">'+ptxt(v)+'</div>'}
+function render(){
+  $("cnt").textContent=servers.length;
+  var h="";
+  if(!servers.length)h='<div class="empty">ما في سيرفرات، اضغط إضافة سيرفر</div>';
+  view().forEach(function(v){
+    var l=lvl(v.ping);
+    h+='<div class="sv'+(v.id===sel?' sel':'')+'" data-id="'+v.id+'"><div class="nm">'+esc(v.name)+'</div><div class="pi">PING • <span class="c'+l+'">'+ptxt(v)+'</span> · '+esc(v.net)+' · '+esc(v.sec)+'</div><div class="acts"><button data-a="edit" type="button">تعديل</button><button data-a="share" type="button">مشاركة</button><button data-a="del" class="red" type="button">حذف</button></div></div>';
   });
-  if(ok){$("inp").value="";save();render();testAll();msg("تمت إضافة "+ok+" سيرفر ✓","o")}
-  else if(bad)msg("الكود غير صحيح، لازم يبدأ بـ vless://uuid@host:port","e");
-  else msg("الصق كود أول","e");
+  $("list").innerHTML=h;
+  var c=cur(),l=c?lvl(c.ping):0;
+  topSig(c);
+  $("sn").textContent=c?c.name:"—";
+  $("sd").className="dt"+(state==="on"?" on":"");
+  $("pv").textContent=c&&c.ping>0?c.ping+" ms":"—";
+  $("pv").className="pv c"+l;
+  $("pl").textContent=plab(c);
+  $("bd").className="bd "+state;
+  $("bd").textContent=state==="on"?"متصل":(state==="wait"?"جاري...":"غير متصل");
+  $("ps").textContent="الحالة: "+(state==="on"?"متصل"+(c?" ("+c.name+")":""):(state==="wait"?"جاري الاتصال":"غير متصل"));
+  $("cb").className="cb"+(state==="off"?"":" "+state);
+  $("cl").textContent=state==="on"?"قطع الاتصال":(state==="wait"?"جاري...":"اتصال");
+  var st=sortMode==="ping"?"الأسرع":"الإضافة";
+  $("srt").textContent="ترتيب: "+st;$("srt2").textContent=st;
+}
+function setState(s){state=s;render()}
+function toggleSort(){sortMode=sortMode==="ping"?"add":"ping";render()}
+function addText(t){
+  var ls=t.split(/\s+/).filter(Boolean),ok=0,bad=0;
+  ls.forEach(function(l){var p=parse(l);if(p){if(!servers.some(function(v){return v.link===p.link})){servers.push(p);if(!sel)sel=p.id;ok++}}else bad++});
+  if(ok){save();render();testAll();toast("تمت إضافة "+ok+" سيرفر ✓","o");return true}
+  toast(bad?"الكود غير صحيح، لازم يبدأ بـ vless://":"ما لكيت كود VLESS","e");return false;
+}
+function readClip(cb){
+  if(window.Android&&Android.paste){cb(Android.paste());return}
+  if(navigator.clipboard&&navigator.clipboard.readText){navigator.clipboard.readText().then(cb).catch(function(){toast("اللصق مو متاح، الصق يدوي","e")})}
+  else toast("اللصق مو متاح، الصق يدوي","e");
+}
+function copyText(t){
+  if(window.Android&&Android.copy){Android.copy(t);return true}
+  try{var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();var r=document.execCommand("copy");document.body.removeChild(a);return r}catch(e){return false}
+}
+function one(v){
+  if(window.Android){return new Promise(function(res){var k=Math.random().toString(36).slice(2);window.__pg=window.__pg||{};window.__pg[k]=res;Android.ping(k,v.host,v.port)})}
+  return new Promise(function(res){var t0=performance.now(),c=new AbortController(),tm=setTimeout(function(){c.abort()},4000);function fin(){clearTimeout(tm);res(c.signal.aborted?-1:Math.round(performance.now()-t0))}fetch("https://"+v.host+":"+v.port+"/",{mode:"no-cors",cache:"no-store",signal:c.signal}).then(fin,fin)});
+}
+function ping(v){return one(v).then(function(a){if(a===-1)return a;return one(v).then(function(b){var d=b===-1?a:Math.min(a,b);return(d<5&&!window.Android)?-2:d})})}
+function testAll(){
+  if(busy||!servers.length)return;busy=true;$("tst").textContent="جاري...";
+  Promise.all(servers.map(function(v){return ping(v).then(function(p){v.ping=p})})).then(function(){busy=false;$("tst").textContent="⚡ فحص";save();render()});
+}
+window.onVpn=function(s,m){
+  if(s==="on")setState("on");else{setState("off");if(s==="error")toast(m||"فشل الاتصال","e")}
 };
-$("paste").onclick=function(){
-  if(navigator.clipboard&&navigator.clipboard.readText){navigator.clipboard.readText().then(function(t){$("inp").value=t}).catch(function(){msg("اللصق مو متاح، الصق يدوي","e")})}
-  else msg("اللصق مو متاح، الصق يدوي","e");
+$("cb").onclick=function(){
+  if(state==="wait")return;
+  if(state==="on"){if(window.Android)Android.disconnect();else setState("off");return}
+  var c=cur();if(!c){toast("أضف سيرفر واختاره أول","e");return}
+  setState("wait");
+  if(window.Android)Android.connect(c.link);else setTimeout(function(){setState("on")},1400);
 };
 $("list").onclick=function(e){
-  var d=e.target.getAttribute("data-del");
-  if(d){servers=servers.filter(function(v){return v.id!==d});if(sel===d){sel=servers[0]?servers[0].id:null;setOff()}save();render();return}
-  var c=e.target.closest(".sv");
-  if(c){if(state!=="off")setOff();sel=c.getAttribute("data-id");save();render()}
+  var card=e.target.closest(".sv");if(!card)return;
+  var id=card.getAttribute("data-id"),a=e.target.getAttribute("data-a"),v=servers.filter(function(x){return x.id===id})[0];
+  if(!v)return;
+  if(a==="edit"){editId=id;$("ed").value=v.link;$("md").className="modal on";return}
+  if(a==="share"){if(window.Android&&Android.share)Android.share(v.link);else{var okc=copyText(v.link);toast(okc?"تم نسخ الكود":"تعذّر النسخ",okc?"o":"e")}return}
+  if(a==="del"){
+    if(e.target.getAttribute("data-c")!=="1"){var b=e.target;b.setAttribute("data-c","1");b.textContent="تأكيد؟";setTimeout(function(){b.setAttribute("data-c","0");b.textContent="حذف"},3000);return}
+    servers=servers.filter(function(x){return x.id!==id});
+    if(sel===id){sel=servers[0]?servers[0].id:null;if(state!=="off"){if(window.Android)Android.disconnect();state="off"}}
+    save();render();return;
+  }
+  if(sel!==id){if(state==="on"){toast("اقطع الاتصال أول ثم بدّل السيرفر","e");return}sel=id;save();render()}
 };
-function setOff(){state="off";$("cb").className="btn-c";$("cl").textContent="اتصال";$("stt").textContent="غير متصل";$("stt").style.color=""}
-$("cb").onclick=function(){
-  if(state==="wait")return;if(window.Android){if(state==="on"){Android.disconnect();return}if(!sel){msg("أضف سيرفر واختاره أول","e");return}var cs=servers.filter(function(v){return v.id===sel})[0];state="wait";$("cb").className="btn-c wait";$("cl").textContent="جاري...";$("stt").textContent="جاري الاتصال";Android.connect(cs.link);return}
-  if(state==="on"){setOff();return}
-  if(!sel){msg("أضف سيرفر واختاره أول","e");return}
-  state="wait";$("cb").className="btn-c wait";$("cl").textContent="جاري...";$("stt").textContent="جاري الاتصال";
-  setTimeout(function(){state="on";$("cb").className="btn-c on";$("cl").textContent="قطع";$("stt").textContent="متصل (محاكاة)";$("stt").style.color="var(--ok)"},1400);
+$("edsave").onclick=function(){
+  var p=parse($("ed").value);if(!p){toast("الكود غير صحيح","e");return}
+  servers=servers.map(function(v){if(v.id!==editId)return v;p.id=v.id;return p});
+  $("md").className="modal";save();render();testAll();toast("تم الحفظ ✓","o");
 };
+$("edcancel").onclick=function(){$("md").className="modal"};
+$("add").onclick=function(){if(addText($("inp").value)){$("inp").value="";show("home")}};
+$("pst").onclick=function(){readClip(function(t){addText(t||"")})};
+$("pst2").onclick=function(){readClip(function(t){$("inp").value=t||""})};
+$("goadd").onclick=function(){show("add")};
+$("srt").onclick=toggleSort;$("srt2").onclick=toggleSort;
+$("tst").onclick=testAll;
+$("clr").onclick=function(){
+  var b=$("clr");if(b.getAttribute("data-c")!=="1"){b.setAttribute("data-c","1");b.textContent="تأكيد؟";setTimeout(function(){b.setAttribute("data-c","0");b.textContent="حذف الكل"},3000);return}
+  if(state!=="off"&&window.Android)Android.disconnect();
+  servers=[];sel=null;state="off";save();render();toast("تم الحذف","o");
+};
+function show(v){
+  ["home","add","dev","set"].forEach(function(n){$("v-"+n).className="view"+(n===v?" on":"")});
+  var bs=document.querySelectorAll(".nav button");for(var i=0;i<bs.length;i++)bs[i].className=bs[i].getAttribute("data-v")===v?"on":"";
+}
+var nb=document.querySelectorAll(".nav button");
+for(var i=0;i<nb.length;i++)nb[i].onclick=function(){show(this.getAttribute("data-v"))};
+if(!sel&&servers[0])sel=servers[0].id;
+if(window.Android&&Android.isConnected())state="on";
 render();
 })();
 </script>

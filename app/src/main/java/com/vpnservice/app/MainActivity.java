@@ -3,6 +3,8 @@ package com.vpnservice.app;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Intent;
 import android.net.Uri;
 import android.net.VpnService;
@@ -97,6 +99,43 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void disconnect() {
             startService(new Intent(MainActivity.this, VpnSvc.class).setAction("stop"));
+        }
+
+        @JavascriptInterface
+        public void share(final String text) {
+            runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    Intent i = new Intent(Intent.ACTION_SEND);
+                    i.setType("text/plain");
+                    i.putExtra(Intent.EXTRA_TEXT, text);
+                    startActivity(Intent.createChooser(i, "مشاركة"));
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void copy(final String text) {
+            runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                    cm.setPrimaryClip(ClipData.newPlainText("vless", text));
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public String paste() {
+            try {
+                ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                if (cm.hasPrimaryClip()) {
+                    ClipData d = cm.getPrimaryClip();
+                    if (d != null && d.getItemCount() > 0) {
+                        CharSequence c = d.getItemAt(0).coerceToText(MainActivity.this);
+                        return c == null ? "" : c.toString();
+                    }
+                }
+            } catch (Exception ignored) { }
+            return "";
         }
 
         @JavascriptInterface
