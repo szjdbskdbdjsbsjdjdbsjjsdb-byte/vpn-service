@@ -88,6 +88,14 @@ textarea{width:100%;min-height:120px;border-radius:14px;border:1px solid var(--b
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;padding:18px;z-index:10}
 .modal.on{display:flex}
 .mb{width:100%;max-width:440px;background:#1a0d33;border:1px solid var(--bd);border-radius:22px;padding:16px}
+.ann{display:none;align-items:center;gap:10px;margin-top:14px;padding:12px 14px;border-radius:18px;background:linear-gradient(135deg,rgba(124,77,255,.35),rgba(34,211,238,.2));border:1px solid var(--bd);font-size:14px}
+.ann span{flex:1}.ann button{border:0;background:transparent;color:var(--tx);font-size:18px;cursor:pointer}
+.lock{font-size:12px;color:var(--mut);padding:4px 0}
+.gate{position:fixed;inset:0;z-index:30;background:rgba(8,3,18,.97);display:none;align-items:center;justify-content:center;padding:22px}
+.gate.on{display:flex}.gb{width:100%;max-width:400px;text-align:center}
+.gb h2{font-size:24px;margin:10px 0}.gb p{color:var(--mut);margin:0 0 16px}
+.gb input{width:100%;padding:14px;border-radius:16px;border:1px solid var(--bd);background:rgba(0,0,0,.35);color:var(--tx);font-size:18px;text-align:center;direction:ltr;letter-spacing:2px;margin-bottom:12px}
+#ge{color:#ff8a99;font-size:13px;margin-top:10px;min-height:18px}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));background:#2a1560;border:1px solid var(--bd);padding:10px 18px;border-radius:99px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:20;max-width:90%;text-align:center}
 #toast.on{opacity:1}#toast.e{color:#ff8a99}#toast.o{color:#34d399}
 </style>
@@ -103,6 +111,7 @@ textarea{width:100%;min-height:120px;border-radius:14px;border:1px solid var(--b
   </div>
 
   <section class="view on" id="v-home">
+    <div class="ann" id="ann"><span id="annt"></span><button id="annx" type="button">✕</button></div>
     <div class="hero"><button class="cb" id="cb" type="button"><span class="in">
       <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5.5v5.6c0 4.6 3.2 8.9 8 10.4 4.8-1.5 8-5.8 8-10.4V5.5z"/><circle cx="12" cy="11" r="2"/><path d="M12 13v3"/></svg>
       <span id="cl">اتصال</span></span></button></div>
@@ -142,6 +151,7 @@ textarea{width:100%;min-height:120px;border-radius:14px;border:1px solid var(--b
 
   <section class="view" id="v-set">
     <div class="card"><h2>⚙️ الضبط</h2>
+      <div class="set" id="subrow" style="display:none"><span>ينتهي الاشتراك</span><span id="subx">—</span></div>
       <div class="set"><span>ترتيب السيرفرات</span><button id="srt2" type="button">الأسرع</button></div>
       <div class="set"><span>فحص كل السيرفرات</span><button id="tst" type="button">⚡ فحص</button></div>
       <div class="set"><span>حذف كل السيرفرات</span><button id="clr" type="button" style="background:#b4233f">حذف الكل</button></div>
@@ -160,8 +170,10 @@ textarea{width:100%;min-height:120px;border-radius:14px;border:1px solid var(--b
   <textarea id="ed"></textarea>
   <div class="row2"><button class="pb" id="edsave" type="button">حفظ</button><button class="sb" id="edcancel" type="button">إلغاء</button></div>
 </div></div>
+<div class="gate" id="gate"><div class="gb"><svg width="64" height="64" viewBox="0 0 24 24"><path fill="#8b5cf6" d="M12 2 4 5.5v5.6c0 4.6 3.2 8.9 8 10.4 4.8-1.5 8-5.8 8-10.4V5.5z"/><path fill="#0b0614" d="m10.6 14.6-2.4-2.4 1.1-1.1 1.3 1.3 3.7-3.7 1.1 1.1z"/></svg><h2 id="gt"></h2><p id="gm"></p><input id="gc" placeholder="XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters"><button class="pb" id="gbn" type="button" style="width:100%">تفعيل</button><div id="ge"></div></div></div>
 <div id="toast"></div>
 
+<script src="config.js"></script>
 <script>
 (function(){
 var KEY="vless_servers_v1",servers=[],sel=null,state="off",sortMode="ping",editId=null,busy=false;
@@ -192,7 +204,7 @@ function render(){
   if(!servers.length)h='<div class="empty">ما في سيرفرات، اضغط إضافة سيرفر</div>';
   view().forEach(function(v){
     var l=lvl(v.ping);
-    h+='<div class="sv'+(v.id===sel?' sel':'')+'" data-id="'+v.id+'"><div class="nm">'+esc(v.name)+'</div><div class="pi">PING • <span class="c'+l+'">'+ptxt(v)+'</span> · '+esc(v.net)+' · '+esc(v.sec)+'</div><div class="acts"><button data-a="edit" type="button">تعديل</button><button data-a="share" type="button">مشاركة</button><button data-a="del" class="red" type="button">حذف</button></div></div>';
+    h+='<div class="sv'+(v.id===sel?' sel':'')+'" data-id="'+v.id+'"><div class="nm">'+esc(v.name)+'</div><div class="pi">PING • <span class="c'+l+'">'+ptxt(v)+'</span> · '+esc(v.net)+' · '+esc(v.sec)+'</div>'+(v.remote?'<div class="lock">🔒 سيرفر من المزوّد</div>':'<div class="acts"><button data-a="edit" type="button">تعديل</button><button data-a="share" type="button">مشاركة</button><button data-a="del" class="red" type="button">حذف</button></div>')+'</div>';
   });
   $("list").innerHTML=h;
   var c=cur(),l=c?lvl(c.ping):0;
@@ -237,8 +249,75 @@ function testAll(){
   if(busy||!servers.length)return;busy=true;$("tst").textContent="جاري...";
   Promise.all(servers.map(function(v){return ping(v).then(function(p){v.ping=p})})).then(function(){busy=false;$("tst").textContent="⚡ فحص";save();render()});
 }
+
+var CFG=window.APP_CFG||{},REMOTE=!!(CFG.SUPABASE_URL&&CFG.SUPABASE_KEY),DEV="",RK="vpn_remote_v1",syncing=false,gmode="activate";
+try{DEV=(window.Android&&Android.deviceId)?Android.deviceId():""}catch(e){}
+if(DEV&&DEV.length>=8)DEV="a-"+DEV;else{try{DEV=localStorage.getItem("vpn_dev")||"";if(!DEV){DEV="d"+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem("vpn_dev",DEV)}}catch(e){DEV="d"+Date.now()}}
+function rpc(fn,body){
+  return new Promise(function(res,rej){
+    var url=String(CFG.SUPABASE_URL).replace(/\/$/,"")+"/rest/v1/rpc/"+fn,data=JSON.stringify(body),key=CFG.SUPABASE_KEY;
+    function done(st,tx){var j=null;try{j=JSON.parse(tx)}catch(e){}if(st>=200&&st<300)res(j);else rej({status:st,body:j||tx})}
+    if(window.Android&&Android.post){var k=Math.random().toString(36).slice(2);window.__ht=window.__ht||{};window.__ht[k]=done;Android.post(k,url,key,data);return}
+    (function(){var hd={"Content-Type":"application/json",apikey:key};if(key.indexOf("eyJ")===0)hd.Authorization="Bearer "+key;return fetch(url,{method:"POST",headers:hd,body:data})})().then(function(r){return r.text().then(function(t){done(r.status,t)})}).catch(function(){rej({status:0})});
+  });
+}
+function gate(show,title,msg,mode){
+  $("gate").className="gate"+(show?" on":"");
+  if(!show)return;
+  $("gt").textContent=title||"";$("gm").textContent=msg||"";gmode=mode||"none";
+  $("gc").style.display=gmode==="activate"?"block":"none";
+  $("gbn").style.display=gmode==="none"?"none":"block";
+  $("gbn").textContent=gmode==="activate"?"تفعيل":"إعادة المحاولة";
+}
+function applyRemote(r){
+  try{localStorage.setItem(RK,JSON.stringify({r:r,t:Date.now()}))}catch(e){}
+  var ok=r.status==="ok",old={};
+  servers.forEach(function(v){if(v.remote)old[v.id]=v});
+  var keep=servers.filter(function(v){return !v.remote}),fresh=false;
+  if(ok){(r.servers||[]).forEach(function(x){var p=parse(x.link);if(!p)return;p.id="r"+x.id;p.remote=true;p.name=x.name||p.name;if(old[p.id])p.ping=old[p.id].ping;else fresh=true;keep.push(p)})}
+  servers=keep;
+  if(!servers.some(function(v){return v.id===sel}))sel=servers[0]?servers[0].id:null;
+  if(ok)gate(false);
+  else{
+    if(state!=="off"&&window.Android)Android.disconnect();
+    var m={inactive:["تفعيل التطبيق","أدخل كود التفعيل للمتابعة","activate"],expired:["انتهى اشتراكك","أدخل كود جديد لتجديد الاشتراك","activate"],banned:["تم إيقاف حسابك","تواصل مع الدعم الفني","retry"],disabled:["التطبيق متوقف",r.stop_message||"","retry"]}[r.status]||["غير متاح","","retry"];
+    gate(true,m[0],m[1],m[2]);
+  }
+  var seen=0;try{seen=+localStorage.getItem("vpn_ann_seen")||0}catch(e){}
+  var an=$("ann");
+  if(ok&&r.announcement&&r.announcement_id!==seen){$("annt").textContent=r.announcement;an.style.display="flex";an.setAttribute("data-id",r.announcement_id)}else an.style.display="none";
+  $("subrow").style.display="flex";$("subx").textContent=r.expires_at?String(r.expires_at).slice(0,10):"—";
+  save();render();
+  if(ok&&fresh)testAll();
+}
+function offline(){
+  var c=null;try{c=JSON.parse(localStorage.getItem(RK)||"null")}catch(e){}
+  if(c&&c.r&&c.r.status==="ok"&&c.r.expires_at&&new Date(c.r.expires_at)>new Date()){gate(false);return}
+  gate(true,"لا يوجد اتصال","يلزم إنترنت للتحقق من الاشتراك","retry");
+}
+function sync(){
+  if(!REMOTE||syncing)return;syncing=true;
+  rpc("app_sync",{p_device:DEV,p_connected:state==="on"}).then(function(r){syncing=false;applyRemote(r)}).catch(function(){syncing=false;offline()});
+}
+$("gbn").onclick=function(){
+  if(gmode==="retry"){sync();return}
+  var code=$("gc").value.trim();if(!code)return;
+  $("ge").textContent="جاري التحقق...";
+  rpc("app_activate",{p_code:code,p_device:DEV}).then(function(r){
+    if(r&&r.ok){$("ge").textContent="";$("gc").value="";sync()}
+    else $("ge").textContent=({invalid:"الكود غير صحيح",used:"الكود مستخدم على جهاز ثاني",expired:"الكود منتهي",banned:"الكود محظور",bad_device:"جهاز غير مدعوم"})[r&&r.error]||"فشل التفعيل";
+  }).catch(function(){$("ge").textContent="تعذّر الاتصال بالسيرفر"});
+};
+$("annx").onclick=function(){try{localStorage.setItem("vpn_ann_seen",$("ann").getAttribute("data-id")||"0")}catch(e){}$("ann").style.display="none"};
+function startRemote(){
+  if(!REMOTE)return;
+  gate(true,"جاري التحقق...","","none");
+  sync();setInterval(sync,60000);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)sync()});
+}
 window.onVpn=function(s,m){
   if(s==="on")setState("on");else{setState("off");if(s==="error")toast(m||"فشل الاتصال","e")}
+  setTimeout(sync,300);
 };
 $("cb").onclick=function(){
   if(state==="wait")return;
@@ -251,6 +330,7 @@ $("list").onclick=function(e){
   var card=e.target.closest(".sv");if(!card)return;
   var id=card.getAttribute("data-id"),a=e.target.getAttribute("data-a"),v=servers.filter(function(x){return x.id===id})[0];
   if(!v)return;
+  if(v.remote&&a)return;
   if(a==="edit"){editId=id;$("ed").value=v.link;$("md").className="modal on";return}
   if(a==="share"){if(window.Android&&Android.share)Android.share(v.link);else{var okc=copyText(v.link);toast(okc?"تم نسخ الكود":"تعذّر النسخ",okc?"o":"e")}return}
   if(a==="del"){
@@ -276,7 +356,7 @@ $("tst").onclick=testAll;
 $("clr").onclick=function(){
   var b=$("clr");if(b.getAttribute("data-c")!=="1"){b.setAttribute("data-c","1");b.textContent="تأكيد؟";setTimeout(function(){b.setAttribute("data-c","0");b.textContent="حذف الكل"},3000);return}
   if(state!=="off"&&window.Android)Android.disconnect();
-  servers=[];sel=null;state="off";save();render();toast("تم الحذف","o");
+  servers=servers.filter(function(v){return v.remote});sel=servers[0]?servers[0].id:null;state="off";save();render();toast("تم الحذف","o");
 };
 function show(v){
   ["home","add","dev","set"].forEach(function(n){$("v-"+n).className="view"+(n===v?" on":"")});
@@ -287,6 +367,7 @@ for(var i=0;i<nb.length;i++)nb[i].onclick=function(){show(this.getAttribute("dat
 if(!sel&&servers[0])sel=servers[0].id;
 if(window.Android&&Android.isConnected())state="on";
 render();
+startRemote();
 })();
 </script>
 </body>
