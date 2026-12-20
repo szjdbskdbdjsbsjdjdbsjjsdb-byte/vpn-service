@@ -28,6 +28,8 @@ body{margin:0;min-height:100vh;color:var(--tx);font-family:system-ui,-apple-syst
 .sg.l2 i:nth-child(-n+2){opacity:1}
 .sg.l3 i:nth-child(-n+3){opacity:1}
 .sg.l4 i:nth-child(-n+4){opacity:1}
+.stat .sg{height:30px;gap:3px}.stat .sg i{width:7px}
+.stat .sg i:nth-child(1){height:8px}.stat .sg i:nth-child(2){height:15px}.stat .sg i:nth-child(3){height:22px}.stat .sg i:nth-child(4){height:30px}
 .pg{font-size:11px;color:var(--mut);direction:ltr;white-space:nowrap}
 .view{display:none}.view.on{display:block}
 .hero{display:flex;justify-content:center;margin:22px 0 18px}
@@ -104,7 +106,7 @@ textarea{width:100%;min-height:120px;border-radius:14px;border:1px solid var(--b
       <span id="cl">اتصال</span></span></button></div>
 
     <div class="card stat">
-      <div class="c"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><rect x="9" y="14" width="3" height="7" rx="1" opacity=".5"/><rect x="14" y="10" width="3" height="11" rx="1" opacity=".7"/><rect x="19" y="5" width="3" height="16" rx="1"/><rect x="4" y="17" width="3" height="4" rx="1" opacity=".3"/></svg><b>حالة الاتصال</b><span class="bd" id="bd">غير متصل</span><small id="ps">الحالة: —</small></div>
+      <div class="c"><div id="sgm" class="sg off"><i></i><i></i><i></i><i></i></div><b>حالة الاتصال</b><span class="bd" id="bd">غير متصل</span><small id="ps">الحالة: —</small></div>
       <div class="c"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><b>PING</b><span class="pv" id="pv">—</span><small id="pl">—</small></div>
       <div class="c"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/></svg><b>السيرفر</b><span class="sn" id="sn">—</span><i class="dt" id="sd"></i></div>
     </div>
@@ -199,6 +201,7 @@ function render(){
   $("pv").className="pv c"+l;
   $("pl").textContent=plab(c);
   $("bd").className="bd "+state;
+  $("sgm").className="sg "+(state==="on"?"l"+lvl(c?c.ping:0):"off");
   $("bd").textContent=state==="on"?"متصل":(state==="wait"?"جاري...":"غير متصل");
   $("ps").textContent="الحالة: "+(state==="on"?"متصل"+(c?" ("+c.name+")":""):(state==="wait"?"جاري الاتصال":"غير متصل"));
   $("cb").className="cb"+(state==="off"?"":" "+state);
