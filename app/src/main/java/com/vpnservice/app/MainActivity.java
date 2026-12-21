@@ -1,12 +1,6 @@
 package com.vpnservice.app;
 
 import android.Manifest;
-import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import android.provider.Settings;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ClipData;
@@ -142,61 +136,6 @@ public class MainActivity extends Activity {
                 }
             } catch (Exception ignored) { }
             return "";
-        }
-
-        @JavascriptInterface
-        public String deviceId() {
-            try {
-                String id = Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID);
-                java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
-                byte[] h = md.digest((id + "|vpnservice").getBytes("UTF-8"));
-                StringBuilder sb = new StringBuilder("a");
-                for (int i = 0; i < 12; i++) sb.append(String.format("%02x", h[i]));
-                return sb.toString();
-            } catch (Exception e) { return ""; }
-        }
-
-        @JavascriptInterface
-        public void post(final String id, final String url, final String key, final String body) {
-            new Thread(new Runnable() {
-                @Override public void run() {
-                    int st = 0;
-                    String tx = "";
-                    try {
-                        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-                        c.setConnectTimeout(8000);
-                        c.setReadTimeout(10000);
-                        c.setRequestMethod("POST");
-                        c.setRequestProperty("Content-Type", "application/json");
-                        c.setRequestProperty("apikey", key);
-                        if (key.startsWith("eyJ")) c.setRequestProperty("Authorization", "Bearer " + key);
-                        c.setDoOutput(true);
-                        OutputStream o = c.getOutputStream();
-                        o.write(body.getBytes("UTF-8"));
-                        o.close();
-                        st = c.getResponseCode();
-                        InputStream is = st >= 400 ? c.getErrorStream() : c.getInputStream();
-                        ByteArrayOutputStream bo = new ByteArrayOutputStream();
-                        if (is != null) {
-                            byte[] buf = new byte[4096];
-                            int n;
-                            while ((n = is.read(buf)) != -1) bo.write(buf, 0, n);
-                            is.close();
-                        }
-                        tx = bo.toString("UTF-8");
-                    } catch (Exception e) { st = 0; tx = String.valueOf(e); }
-                    StringBuilder sb = new StringBuilder();
-                    for (char ch : id.toCharArray()) if (Character.isLetterOrDigit(ch)) sb.append(ch);
-                    final String k = sb.toString();
-                    final int fst = st;
-                    final String ftx = tx;
-                    runOnUiThread(new Runnable() {
-                        @Override public void run() {
-                            web.evaluateJavascript("window.__ht&&window.__ht['" + k + "']&&window.__ht['" + k + "'](" + fst + "," + JSONObject.quote(ftx) + ")", null);
-                        }
-                    });
-                }
-            }).start();
         }
 
         @JavascriptInterface
