@@ -1,6 +1,12 @@
 package com.vpnservice.app;
 
 import android.Manifest;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import android.provider.Settings;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ClipData;
@@ -10,7 +16,6 @@ import android.net.Uri;
 import android.net.VpnService;
 import android.os.Build;
 import android.os.Bundle;
-import android.provider.Settings;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
@@ -18,13 +23,8 @@ import android.webkit.WebViewClient;
 
 import org.json.JSONObject;
 
-import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.net.HttpURLConnection;
 import java.net.InetSocketAddress;
 import java.net.Socket;
-import java.net.URL;
 
 public class MainActivity extends Activity {
     private WebView web;
@@ -148,7 +148,11 @@ public class MainActivity extends Activity {
         public String deviceId() {
             try {
                 String id = Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID);
-                return id == null ? "" : id;
+                java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+                byte[] h = md.digest((id + "|vpnservice").getBytes("UTF-8"));
+                StringBuilder sb = new StringBuilder("a");
+                for (int i = 0; i < 12; i++) sb.append(String.format("%02x", h[i]));
+                return sb.toString();
             } catch (Exception e) { return ""; }
         }
 
