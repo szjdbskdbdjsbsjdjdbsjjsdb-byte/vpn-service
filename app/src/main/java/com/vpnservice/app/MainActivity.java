@@ -6,6 +6,7 @@ import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.net.Uri;
 import android.net.VpnService;
 import android.os.Build;
@@ -136,6 +137,20 @@ public class MainActivity extends Activity {
                 }
             } catch (Exception ignored) { }
             return "";
+        }
+
+        @JavascriptInterface
+        public String usage() {
+            SharedPreferences up = getSharedPreferences("usage", 0);
+            return "{\"ok\":" + VpnSvc.usageOk + ",\"sRx\":" + VpnSvc.sRx + ",\"sTx\":" + VpnSvc.sTx
+                    + ",\"tRx\":" + up.getLong("rx", 0) + ",\"tTx\":" + up.getLong("tx", 0) + "}";
+        }
+
+        @JavascriptInterface
+        public void resetUsage() {
+            getSharedPreferences("usage", 0).edit().clear().apply();
+            VpnSvc.sRx = 0;
+            VpnSvc.sTx = 0;
         }
 
         @JavascriptInterface

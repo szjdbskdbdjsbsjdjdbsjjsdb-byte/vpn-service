@@ -6,6 +6,7 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.TrafficStats;
 import android.net.VpnService;
 import android.os.ParcelFileDescriptor;
 import android.util.Base64;
@@ -25,6 +26,46 @@ public class VpnSvc extends VpnService {
     public static void emit(String s, String m) {
         Listener l = listener;
         if (l != null) l.on(s, m);
+    }
+
+    public static volatile long sRx = 0, sTx = 0;
+    public static volatile boolean usageOk = true;
+    private volatile boolean metering = false;
+    private Thread meter;
+    private int myUid;
+    private long lastRx, lastTx;
+
+    private synchronized void sample() {
+        long r = TrafficStats.getUidRxBytes(myUid), t = TrafficStats.getUidTxBytes(myUid);
+        if (r < 0 || t < 0) return;
+        long dr = Math.max(0, r - lastRx), dt = Math.max(0, t - lastTx);
+        lastRx = r; lastTx = t;
+        sRx += dr; sTx += dt;
+        SharedPreferences up = getSharedPreferences("usage", 0);
+        up.edit().putLong("rx", up.getLong("rx", 0) + dr).putLong("tx", up.getLong("tx", 0) + dt).apply();
+    }
+
+    private void startMeter() {
+        myUid = android.os.Process.myUid();
+        lastRx = TrafficStats.getUidRxBytes(myUid);
+        lastTx = TrafficStats.getUidTxBytes(myUid);
+        if (lastRx < 0 || lastTx < 0) { usageOk = false; return; }
+        usageOk = true; sRx = 0; sTx = 0; metering = true;
+        meter = new Thread(new Runnable() {
+            @Override public void run() {
+                while (metering) {
+                    try { Thread.sleep(1500); } catch (InterruptedException e) { break; }
+                    sample();
+                }
+            }
+        });
+        meter.start();
+    }
+
+    private void stopMeter() {
+        if (metering) sample();
+        metering = false;
+        if (meter != null) { meter.interrupt(); meter = null; }
     }
 
     private ParcelFileDescriptor pfd;
@@ -87,9 +128,11 @@ public class VpnSvc extends VpnService {
         CoreController c = Libv2ray.newCoreController(cb);
         ctl = c;
         c.startLoop(cfg, p.getFd());
+        startMeter();
     }
 
     private void stopCore() {
+        stopMeter();
         try { if (ctl != null) ctl.stopLoop(); } catch (Throwable ignored) { }
         ctl = null;
         try { if (pfd != null) pfd.close(); } catch (Throwable ignored) { }

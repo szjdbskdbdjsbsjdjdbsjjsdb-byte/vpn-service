@@ -74,6 +74,21 @@ body{margin:0;min-height:100vh;color:var(--tx);font-family:system-ui,-apple-syst
 textarea{width:100%;min-height:120px;border-radius:14px;border:1px solid var(--bd);background:rgba(0,0,0,.3);color:var(--tx);padding:10px;font-size:13px;direction:ltr;resize:vertical;font-family:ui-monospace,Menlo,monospace}
 .card h2{font-size:18px;margin:0 0 10px}
 .ig{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:99px;color:#fff;text-decoration:none;font-size:14px;font-weight:700;direction:ltr;background:linear-gradient(45deg,#f09433,#dc2743,#bc1888);box-shadow:0 4px 14px rgba(220,39,67,.4)}
+.mini{border:1px solid var(--bd);background:rgba(255,255,255,.1);color:var(--tx);border-radius:99px;padding:6px 16px;font-size:12px;cursor:pointer}
+.use{position:relative;overflow:hidden;text-align:center;padding:18px 14px 14px;border-color:rgba(0,200,220,.5)}
+.use::before{content:"";position:absolute;left:50%;top:42%;width:360px;height:360px;margin:-180px 0 0 -180px;border-radius:50%;background:conic-gradient(transparent 0 8deg,rgba(0,229,255,.26) 16deg,transparent 28deg 68deg,rgba(0,229,255,.18) 78deg,transparent 92deg 128deg,rgba(0,229,255,.26) 138deg,transparent 152deg 188deg,rgba(0,229,255,.18) 198deg,transparent 212deg 248deg,rgba(0,229,255,.26) 258deg,transparent 272deg 308deg,rgba(0,229,255,.18) 318deg,transparent 332deg);-webkit-mask-image:radial-gradient(circle,#000 15%,transparent 68%);mask-image:radial-gradient(circle,#000 15%,transparent 68%);animation:uspin 16s linear infinite;pointer-events:none}
+.use::after{content:"";position:absolute;left:50%;top:42%;width:240px;height:240px;margin:-120px 0 0 -120px;border-radius:50%;background:radial-gradient(circle,rgba(0,229,255,.38),rgba(0,151,167,.14) 45%,transparent 70%);animation:ubreathe 3s ease-in-out infinite;pointer-events:none}
+.use>*{position:relative;z-index:1}
+.uh{font-size:14px;color:#7fe9f5;font-weight:700}
+.ubig{font-size:50px;font-weight:800;line-height:1.15;margin:6px 0 2px;color:#2eeaff;direction:ltr;text-shadow:0 0 6px #00e5ff,0 0 18px #00bcd4,0 0 40px #0097a7,0 0 72px #00838f;animation:uglow 3s ease-in-out infinite}
+.ubig small{font-size:20px;margin-left:6px}
+.ulab{font-size:12px;color:var(--mut)}
+.usub{display:flex;gap:8px;margin:14px 0 10px}
+.usub div{flex:1;background:rgba(0,40,55,.55);border:1px solid rgba(0,200,220,.35);border-radius:14px;padding:8px 4px;font-size:11px;color:var(--mut)}
+.usub b{display:block;font-size:14px;color:#7ff0ff;margin-top:3px;direction:ltr;text-shadow:0 0 8px rgba(0,229,255,.6)}
+@keyframes uspin{to{transform:rotate(360deg)}}
+@keyframes ubreathe{0%,100%{opacity:.55;transform:scale(.92)}50%{opacity:1;transform:scale(1.1)}}
+@keyframes uglow{0%,100%{text-shadow:0 0 5px #00e5ff,0 0 14px #00bcd4,0 0 30px #0097a7,0 0 50px #00838f}50%{text-shadow:0 0 8px #5ff3ff,0 0 24px #00e5ff,0 0 52px #00bcd4,0 0 90px #0097a7}}
 .dev{margin-top:18px;text-align:center;font-size:21px;font-weight:800;background:linear-gradient(90deg,#ff3b3b,#ff9f1c,#ffe14d,#2de37a,#22d3ee,#8b5cf6,#ff4fd8,#ff3b3b);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:flow 3.5s linear infinite,pulse 1.8s ease-in-out infinite alternate}
 @keyframes flow{to{background-position:200% 0}}
 @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.08)}}
@@ -113,6 +128,13 @@ textarea{width:100%;min-height:120px;border-radius:14px;border:1px solid var(--b
       <div class="c"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/></svg><b>السيرفر</b><span class="sn" id="sn">—</span><i class="dt" id="sd"></i></div>
     </div>
 
+    <div class="card use">
+      <div class="uh">📶 الاستهلاك الحقيقي</div>
+      <div class="ubig"><span id="u-num">0</span><small id="u-unit">B</small></div>
+      <div class="ulab">الإجمالي منذ آخر تصفير</div>
+      <div class="usub"><div>هذي الجلسة<b id="u-ses">0 B</b></div><div>↓ تنزيل<b id="u-rx">0 B</b></div><div>↑ رفع<b id="u-tx">0 B</b></div></div>
+      <button class="mini" id="ureset" type="button">تصفير العداد</button>
+    </div>
     <div class="card">
       <div class="sh">
         <div><h2>السيرفرات المحفوظة</h2></div>
@@ -284,6 +306,20 @@ function show(v){
 }
 var nb=document.querySelectorAll(".nav button");
 for(var i=0;i<nb.length;i++)nb[i].onclick=function(){show(this.getAttribute("data-v"))};
+function fmtB(b){var u=["B","KB","MB","GB","TB"],i=0;b=Math.max(0,+b||0);while(b>=1024&&i<4){b/=1024;i++}return[i>=3?b.toFixed(2):i===2?b.toFixed(1):String(Math.round(b)),u[i]]}
+function fb(b){var r=fmtB(b);return r[0]+" "+r[1]}
+function showUsage(){
+  if(!window.Android||!Android.usage)return;
+  var u;try{u=JSON.parse(Android.usage())}catch(e){return}
+  if(!u.ok){$("u-num").textContent="—";$("u-unit").textContent="";$("u-ses").textContent="غير مدعوم";return}
+  var t=fmtB(u.tRx+u.tTx);$("u-num").textContent=t[0];$("u-unit").textContent=t[1];
+  $("u-ses").textContent=fb(u.sRx+u.sTx);$("u-rx").textContent=fb(u.sRx);$("u-tx").textContent=fb(u.sTx);
+}
+$("ureset").onclick=function(){
+  var b=this;if(b.getAttribute("data-k")!=="1"){b.setAttribute("data-k","1");b.textContent="تأكيد التصفير؟";setTimeout(function(){b.setAttribute("data-k","0");b.textContent="تصفير العداد"},3000);return}
+  b.setAttribute("data-k","0");b.textContent="تصفير العداد";if(window.Android&&Android.resetUsage)Android.resetUsage();showUsage();toast("تم تصفير العداد","o");
+};
+setInterval(showUsage,1000);showUsage();
 if(!sel&&servers[0])sel=servers[0].id;
 if(window.Android&&Android.isConnected())state="on";
 render();
