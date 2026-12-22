@@ -5,6 +5,9 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
+import android.app.job.JobInfo;
+import android.app.job.JobScheduler;
+import android.content.ComponentName;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
@@ -61,6 +64,14 @@ public class MainActivity extends Activity {
                 });
             }
         };
+        try {
+            JobScheduler js = (JobScheduler) getSystemService(JOB_SCHEDULER_SERVICE);
+            if (!Cfg.STATUS_URL.isEmpty() && js.getPendingJob(77) == null) {
+                js.schedule(new JobInfo.Builder(77, new ComponentName(this, PollJob.class))
+                        .setPeriodic(15 * 60 * 1000L).setPersisted(true)
+                        .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).build());
+            }
+        } catch (Exception ignored) { }
         web.loadUrl("file:///android_asset/index.html");
     }
 
@@ -159,6 +170,14 @@ public class MainActivity extends Activity {
                 getSharedPreferences("act", 0).edit().putLong("exp", Long.parseLong(exp))
                         .putLong("ls", Math.max(Long.parseLong(ls), getSharedPreferences("act", 0).getLong("ls", 0))).apply();
             } catch (Exception ignored) { }
+        }
+
+        @JavascriptInterface
+        public String getStatusUrl() { return Cfg.STATUS_URL; }
+
+        @JavascriptInterface
+        public void saveStatus(String json) {
+            getSharedPreferences("status", 0).edit().putString("json", json).apply();
         }
 
         @JavascriptInterface

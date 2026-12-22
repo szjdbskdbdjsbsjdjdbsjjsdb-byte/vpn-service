@@ -61,9 +61,18 @@ public class VpnSvc extends VpnService {
         sRx = 0; sTx = 0; metering = true;
         meter = new Thread(new Runnable() {
             @Override public void run() {
+                int tick = 0;
                 while (metering) {
                     try { Thread.sleep(1500); } catch (InterruptedException e) { break; }
                     if (usageOk) sample();
+                    if (++tick % 40 == 0) {
+                        String sj = StatusPoll.run(VpnSvc.this);
+                        if (sj != null && StatusClient.maintenance(sj)) {
+                            emit("error", "التطبيق تحت الصيانة");
+                            stopAll();
+                            break;
+                        }
+                    }
                     if (!actValid()) {
                         emit("error", "انتهى الاشتراك");
                         stopAll();
@@ -120,6 +129,7 @@ public class VpnSvc extends VpnService {
 
     private void begin(String link) throws Exception {
         if (!actValid()) throw new Exception("انتهى الاشتراك أو التطبيق غير مفعّل");
+        if (StatusPoll.storedMaintenance(this)) throw new Exception("التطبيق تحت الصيانة");
         if (ctl != null) stopCore();
         String cfg = ConfigBuilder.build(link);
         SharedPreferences sp = getSharedPreferences("v", 0);
