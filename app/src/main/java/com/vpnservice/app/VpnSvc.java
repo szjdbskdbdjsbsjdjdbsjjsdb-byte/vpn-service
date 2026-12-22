@@ -45,17 +45,30 @@ public class VpnSvc extends VpnService {
         up.edit().putLong("rx", up.getLong("rx", 0) + dr).putLong("tx", up.getLong("tx", 0) + dt).apply();
     }
 
+    private boolean actValid() {
+        SharedPreferences p = getSharedPreferences("act", 0);
+        long exp = p.getLong("exp", 0), ls = p.getLong("ls", 0);
+        long now = Math.max(System.currentTimeMillis(), ls);
+        if (now > ls + 60000) p.edit().putLong("ls", now).apply();
+        return exp > now;
+    }
+
     private void startMeter() {
         myUid = android.os.Process.myUid();
         lastRx = TrafficStats.getUidRxBytes(myUid);
         lastTx = TrafficStats.getUidTxBytes(myUid);
-        if (lastRx < 0 || lastTx < 0) { usageOk = false; return; }
-        usageOk = true; sRx = 0; sTx = 0; metering = true;
+        usageOk = lastRx >= 0 && lastTx >= 0;
+        sRx = 0; sTx = 0; metering = true;
         meter = new Thread(new Runnable() {
             @Override public void run() {
                 while (metering) {
                     try { Thread.sleep(1500); } catch (InterruptedException e) { break; }
-                    sample();
+                    if (usageOk) sample();
+                    if (!actValid()) {
+                        emit("error", "انتهى الاشتراك");
+                        stopAll();
+                        break;
+                    }
                 }
             }
         });
@@ -106,6 +119,7 @@ public class VpnSvc extends VpnService {
     }
 
     private void begin(String link) throws Exception {
+        if (!actValid()) throw new Exception("انتهى الاشتراك أو التطبيق غير مفعّل");
         if (ctl != null) stopCore();
         String cfg = ConfigBuilder.build(link);
         SharedPreferences sp = getSharedPreferences("v", 0);

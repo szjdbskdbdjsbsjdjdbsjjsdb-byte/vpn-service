@@ -89,6 +89,12 @@ textarea{width:100%;min-height:120px;border-radius:14px;border:1px solid var(--b
 .usub b{display:block;font-size:14px;color:#7ff0ff;margin-top:3px;direction:ltr;text-shadow:0 0 8px rgba(0,229,255,.6)}
 @keyframes uspin{to{transform:rotate(360deg)}}
 @keyframes ubreathe{0%,100%{opacity:.55;transform:scale(.92)}50%{opacity:1;transform:scale(1.1)}}
+.gate{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:22px;background:radial-gradient(ellipse at 50% 0%,#3a1a78,transparent 60%),#0b0614}
+.gate.on{display:flex}
+.gk{width:100%;max-width:420px;text-align:center}
+.gk input{width:100%;padding:14px;border-radius:14px;border:1px solid var(--bd);background:rgba(0,0,0,.4);color:var(--tx);font-size:19px;text-align:center;letter-spacing:2px;direction:ltr;margin:14px 0 6px;font-family:ui-monospace,Menlo,monospace}
+.gk .err{color:#ff8a99;font-size:13px;min-height:20px;margin-bottom:10px}
+.gk a{color:#b98cff;font-size:13px;text-decoration:none}
 .dev{position:relative;display:block;width:max-content;max-width:92%;margin:20px auto 0;border-radius:18px;overflow:hidden;padding:3px;isolation:isolate;box-shadow:0 0 14px rgba(139,92,246,.55),0 0 30px rgba(34,211,238,.3)}
 .dev::before{content:"";position:absolute;left:50%;top:50%;width:300px;height:300px;margin:-150px 0 0 -150px;will-change:transform;background:conic-gradient(#ff3b3b,#ff9f1c,#ffe14d,#2de37a,#22d3ee,#8b5cf6,#ff4fd8,#ff3b3b);animation:dspin 3.5s linear infinite;z-index:-2}
 .dev::after{content:"";position:absolute;inset:3px;border-radius:15px;background:radial-gradient(ellipse at 50% 0%,#2e1466,#0d061f 80%);z-index:-1}
@@ -170,6 +176,7 @@ textarea{width:100%;min-height:120px;border-radius:14px;border:1px solid var(--b
 
   <section class="view" id="v-set">
     <div class="card"><h2>⚙️ الضبط</h2>
+      <div class="set"><span>الاشتراك: <b id="subt">—</b></span><button id="addc" type="button">إضافة كود</button></div>
       <div class="set"><span>ترتيب السيرفرات</span><button id="srt2" type="button">الأسرع</button></div>
       <div class="set"><span>فحص كل السيرفرات</span><button id="tst" type="button">⚡ فحص</button></div>
       <div class="set"><span>حذف كل السيرفرات</span><button id="clr" type="button" style="background:#b4233f">حذف الكل</button></div>
@@ -189,7 +196,67 @@ textarea{width:100%;min-height:120px;border-radius:14px;border:1px solid var(--b
   <div class="row2"><button class="pb" id="edsave" type="button">حفظ</button><button class="sb" id="edcancel" type="button">إلغاء</button></div>
 </div></div>
 <div id="toast"></div>
+<div class="gate" id="gate"><div class="gk">
+  <svg width="64" height="64" viewBox="0 0 24 24"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><path fill="url(#g2)" d="M12 2 4 5.5v5.6c0 4.6 3.2 8.9 8 10.4 4.8-1.5 8-5.8 8-10.4V5.5z"/><path fill="#0b0614" d="m10.6 14.6-2.4-2.4 1.1-1.1 1.3 1.3 3.7-3.7 1.1 1.1z"/></svg>
+  <h2 style="margin:10px 0 4px;font-size:24px">تفعيل الاشتراك</h2><p class="mut" style="margin:0">اكتب كود التفعيل للمتابعة</p>
+  <input id="gcode" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
+  <div class="err" id="gerr"></div>
+  <button class="pb" id="gbtn" type="button" style="width:100%">تفعيل</button>
+  <button class="sb" id="gcancel" type="button" style="width:100%;margin-top:10px;display:none">إلغاء</button>
+  <p style="margin:16px 0 0"><a href="https://www.instagram.com/al_crbc1/" target="_blank" rel="noopener noreferrer">للحصول على كود تواصل معنا @al_crbc1</a></p>
+</div></div>
 
+<script>
+var CL=(function(SECRET_HEX){
+  var AL="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",EPOCH=Date.UTC(2026,0,1)/864e5,MS_DAY=864e5;
+  function ror(x,n){return(x>>>n)|(x<<(32-n))}
+  var K=[],H0=[];
+  (function(){var p=2,n=0;while(n<64){var ok=true;for(var i=2;i*i<=p;i++)if(p%i===0){ok=false;break}if(ok){if(n<8)H0[n]=(Math.pow(p,.5)*4294967296)|0;K[n]=(Math.pow(p,1/3)*4294967296)|0;n++}p++}})();
+  function sha256(m){
+    var H=H0.slice(),bl=m.length*8;m=m.slice();m.push(0x80);while(m.length%64!==56)m.push(0);
+    m.push(0,0,0,0,(bl>>>24)&255,(bl>>>16)&255,(bl>>>8)&255,bl&255);
+    var w=new Array(64),t,i;
+    for(i=0;i<m.length;i+=64){
+      for(t=0;t<16;t++)w[t]=(m[i+4*t]<<24)|(m[i+4*t+1]<<16)|(m[i+4*t+2]<<8)|m[i+4*t+3];
+      for(t=16;t<64;t++){var s0=ror(w[t-15],7)^ror(w[t-15],18)^(w[t-15]>>>3),s1=ror(w[t-2],17)^ror(w[t-2],19)^(w[t-2]>>>10);w[t]=(w[t-16]+s0+w[t-7]+s1)|0}
+      var a=H[0],b=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+      for(t=0;t<64;t++){var S1=ror(e,6)^ror(e,11)^ror(e,25),ch=(e&f)^(~e&g),t1=(h+S1+ch+K[t]+w[t])|0,S0=ror(a,2)^ror(a,13)^ror(a,22),mj=(a&b)^(a&c)^(b&c),t2=(S0+mj)|0;h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0}
+      H[0]=(H[0]+a)|0;H[1]=(H[1]+b)|0;H[2]=(H[2]+c)|0;H[3]=(H[3]+d)|0;H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0;
+    }
+    var o=[];for(i=0;i<8;i++)o.push((H[i]>>>24)&255,(H[i]>>>16)&255,(H[i]>>>8)&255,H[i]&255);return o;
+  }
+  function hmac(key,msg){
+    if(key.length>64)key=sha256(key);key=key.slice();while(key.length<64)key.push(0);
+    var ip=[],op=[],i;for(i=0;i<64;i++){ip.push(key[i]^0x36);op.push(key[i]^0x5c)}
+    return sha256(op.concat(sha256(ip.concat(msg))));
+  }
+  var KEY=[];for(var q=0;q<SECRET_HEX.length;q+=2)KEY.push(parseInt(SECRET_HEX.substr(q,2),16));
+  function b32enc(bytes){var bits=0,val=0,out="",i;for(i=0;i<bytes.length;i++){val=((val<<8)|bytes[i])>>>0;bits+=8;while(bits>=5){out+=AL.charAt((val>>>(bits-5))&31);bits-=5}val&=(1<<bits)-1}if(bits>0)out+=AL.charAt((val<<(5-bits))&31);return out}
+  function b32dec(s){var bits=0,val=0,out=[],i;for(i=0;i<s.length;i++){var x=AL.indexOf(s.charAt(i));if(x<0)return null;val=((val<<5)|x)>>>0;bits+=5;if(bits>=8){out.push((val>>>(bits-8))&255);bits-=8}val&=(1<<bits)-1}return out}
+  function payloadBytes(v){var b=[0,0,0,0,0],i;for(i=4;i>=0;i--){b[i]=v%256;v=Math.floor(v/256)}return b}
+  function fmt(c){return c.replace(/(.{4})(?=.)/g,"$1-")}
+  var MULT={0:1,1:60,2:1440,3:43200};
+  function make(unit,count,byDays,nonce){
+    var d=Math.floor(Date.now()/MS_DAY)-EPOCH+byDays;
+    if(unit<0||unit>3||count<1||count>1023||d<0||d>4095)return null;
+    if(nonce===undefined)nonce=Math.floor(Math.random()*65536);
+    var v=((unit*1024+count)*4096+d)*65536+nonce,pb=payloadBytes(v),sig=hmac(KEY,pb).slice(0,5);
+    return fmt(b32enc(pb.concat(sig)));
+  }
+  function clean(s){return String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"")}
+  function parse(code){
+    var s=clean(code);if(s.length!==16)return{ok:false,reason:"format"};
+    var by=b32dec(s);if(!by||by.length!==10)return{ok:false,reason:"format"};
+    var pb=by.slice(0,5),sg=by.slice(5),ex=hmac(KEY,pb).slice(0,5),diff=0,i;
+    for(i=0;i<5;i++)diff|=sg[i]^ex[i];
+    if(diff!==0)return{ok:false,reason:"sig"};
+    var v=0;for(i=0;i<5;i++)v=v*256+pb[i];
+    var nonce=v%65536;v=Math.floor(v/65536);var d=v%4096;v=Math.floor(v/4096);var count=v%1024,unit=Math.floor(v/1024);
+    return{ok:true,key:s,unit:unit,count:count,minutes:count*MULT[unit],byMs:(EPOCH+d+1)*MS_DAY,nonce:nonce};
+  }
+  return{make:make,parse:parse,clean:clean,fmt:fmt,sha256:sha256,hmac:hmac,KEY:KEY};
+})("ec5e78235744f404b3610fb0c625f5ee7a115929bde7dd3ad2c8a1ba31d1ea0f");
+</script>
 <script>
 (function(){
 var KEY="vless_servers_v1",servers=[],sel=null,state="off",sortMode="ping",editId=null,busy=false;
@@ -358,6 +425,48 @@ if(window.IntersectionObserver){
   var fxs=document.querySelectorAll(".fx");for(var fi=0;fi<fxs.length;fi++)io.observe(fxs[fi]);
 }
 document.addEventListener("visibilitychange",function(){document.body.classList.toggle("bg",document.hidden)});
+var ACT_KEY="act_v1",USED_KEY="used_v1";
+function getAct(){try{return JSON.parse(localStorage.getItem(ACT_KEY)||"null")}catch(e){return null}}
+function setAct(a){try{localStorage.setItem(ACT_KEY,JSON.stringify(a))}catch(e){}if(window.Android&&Android.setActivation)try{Android.setActivation(String(a?a.exp:0),String(a?a.ls:0))}catch(e){}}
+function usedMap(){try{return JSON.parse(localStorage.getItem(USED_KEY)||"{}")}catch(e){return{}}}
+function nowEff(){var n=Date.now(),a=getAct();if(a&&a.ls&&a.ls>n)n=a.ls;return n}
+function leftTxt(ms){
+  var m=Math.floor(ms/60000);if(m<1)return"أقل من دقيقة";
+  var d=Math.floor(m/1440),hh=Math.floor((m%1440)/60),mm=m%60;
+  if(d>0)return d+" يوم"+(hh?" و"+hh+" ساعة":"");
+  if(hh>0)return hh+" ساعة"+(mm?" و"+mm+" دقيقة":"");
+  return mm+" دقيقة";
+}
+function gateShow(msg,cancel){$("gerr").textContent=msg||"";$("gcancel").style.display=cancel?"block":"none";$("gate").className="gate on"}
+function actCheck(){
+  var a=getAct(),n=nowEff();
+  if(!a||n>=a.exp){
+    var was=!!a;if(a)setAct(null);
+    if(state!=="off"){if(window.Android)Android.disconnect();state="off";render()}
+    $("subt").textContent="غير مفعّل";
+    if($("gate").className.indexOf("on")<0)gateShow(was?"انتهى اشتراكك، أدخل كود جديد":"",false);
+    return false;
+  }
+  if(a.ls!==n){a.ls=n;setAct(a)}
+  $("subt").textContent=leftTxt(a.exp-n);return true;
+}
+function gerr(t){$("gerr").textContent=t}
+$("gcode").oninput=function(){this.value=CL.fmt(CL.clean(this.value).replace(/[^A-Z2-9]/g,"").slice(0,16));gerr("")};
+$("gbtn").onclick=function(){
+  var p=CL.parse($("gcode").value);
+  if(!p.ok){gerr(p.reason==="format"?"الكود غير مكتمل أو فيه رموز غلط":"الكود غير صحيح");return}
+  var u=usedMap();if(u[p.key]){gerr("هذا الكود مستخدم على هذا الجهاز من قبل");return}
+  var n=nowEff();if(n>=p.byMs){gerr("انتهت مهلة تفعيل هذا الكود");return}
+  var a=getAct(),base=(a&&a.exp>n)?a.exp:n;
+  u[p.key]=1;try{localStorage.setItem(USED_KEY,JSON.stringify(u))}catch(e){}
+  setAct({exp:base+p.minutes*60000,ls:n,at:n});
+  $("gcode").value="";$("gate").className="gate";actCheck();toast("تم التفعيل ✓ المتبقي: "+$("subt").textContent,"o");
+};
+$("gcode").onkeydown=function(e){if(e.key==="Enter")$("gbtn").onclick()};
+$("gcancel").onclick=function(){$("gate").className="gate"};
+$("addc").onclick=function(){$("gcode").value="";gateShow("",true)};
+actCheck();setTimeout(actCheck,0);setInterval(actCheck,10000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)actCheck()});
 if(!sel&&servers[0])sel=servers[0].id;
 if(window.Android&&Android.isConnected())state="on";
 render();

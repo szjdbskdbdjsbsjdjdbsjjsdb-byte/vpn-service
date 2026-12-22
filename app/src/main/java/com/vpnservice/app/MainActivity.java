@@ -154,6 +154,14 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void setActivation(String exp, String ls) {
+            try {
+                getSharedPreferences("act", 0).edit().putLong("exp", Long.parseLong(exp))
+                        .putLong("ls", Math.max(Long.parseLong(ls), getSharedPreferences("act", 0).getLong("ls", 0))).apply();
+            } catch (Exception ignored) { }
+        }
+
+        @JavascriptInterface
         public boolean isConnected() { return VpnSvc.running; }
 
         @JavascriptInterface
