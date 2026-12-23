@@ -91,7 +91,9 @@ textarea{width:100%;min-height:120px;border-radius:14px;border:1px solid var(--b
 @keyframes ubreathe{0%,100%{opacity:.55;transform:scale(.92)}50%{opacity:1;transform:scale(1.1)}}
 .gate{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:22px;background:radial-gradient(ellipse at 50% 0%,#3a1a78,transparent 60%),#0b0614}
 .gate.on{display:flex}
-.gk{width:100%;max-width:420px;text-align:center}
+.gk{width:100%;max-width:420px;text-align:center;margin:auto}
+html.lk,html.lk body{overflow:hidden!important;height:100%;overscroll-behavior:none}
+.gate{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .gk input{width:100%;padding:14px;border-radius:14px;border:1px solid var(--bd);background:rgba(0,0,0,.4);color:var(--tx);font-size:19px;text-align:center;letter-spacing:2px;direction:ltr;margin:14px 0 6px;font-family:ui-monospace,Menlo,monospace}
 .gk .err{color:#ff8a99;font-size:13px;min-height:20px;margin-bottom:10px}
 .gk a{color:#b98cff;font-size:13px;text-decoration:none}
@@ -470,7 +472,7 @@ $("gcancel").onclick=function(){$("gate").className="gate"};
 $("addc").onclick=function(){$("gcode").value="";gateShow("",true)};
 actCheck();setTimeout(actCheck,0);setInterval(actCheck,10000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)actCheck()});
-var APP_VERSION=1,SURL="",updDismissed=false,updUrl="";
+var APP_VERSION=2,SURL="",updDismissed=false,updUrl="";
 try{SURL=(window.Android&&Android.getStatusUrl)?Android.getStatusUrl():""}catch(e){}
 if(!SURL&&window.APP_CFG&&window.APP_CFG.STATUS_URL)SURL=window.APP_CFG.STATUS_URL;
 function sget(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}}
@@ -505,6 +507,12 @@ $("updlater").onclick=function(){updDismissed=true;$("upd").className="modal"};
 $("updgo").onclick=function(){if(updUrl)window.location.href=updUrl};
 if(SURL){applyStatus(sget("status_v1",null));pollStatus();setInterval(pollStatus,60000);
   document.addEventListener("visibilitychange",function(){if(!document.hidden)pollStatus()})}
+(function(){
+  var ids=["gate","mnt","upd","ntc","md"];
+  function sync(){var on=false;for(var i=0;i<ids.length;i++){var e=document.getElementById(ids[i]);if(e&&(" "+e.className+" ").indexOf(" on ")>=0)on=true}document.documentElement.classList.toggle("lk",on)}
+  if(window.MutationObserver){var mo=new MutationObserver(sync);for(var i=0;i<ids.length;i++){var e=document.getElementById(ids[i]);if(e)mo.observe(e,{attributes:true,attributeFilter:["class"]})}}
+  sync();
+})();
 if(!sel&&servers[0])sel=servers[0].id;
 if(window.Android&&Android.isConnected())state="on";
 render();
