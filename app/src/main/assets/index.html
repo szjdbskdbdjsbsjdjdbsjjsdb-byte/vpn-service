@@ -152,18 +152,10 @@ textarea{width:100%;min-height:120px;border-radius:14px;border:1px solid var(--b
         <div><h2>السيرفرات المحفوظة</h2></div>
         <div class="sr"><span class="cn" id="cnt">0</span><button class="pill" id="srt" type="button">ترتيب: الأسرع</button></div>
       </div>
-      <p class="mut">اختر سيرفراً للاتصال أو شاركه أو عدّله</p>
+      <p class="mut">اختر سيرفراً للاتصال</p>
       <div id="list"></div>
-      <div class="row2"><button class="pb" id="goadd" type="button">＋ إضافة سيرفر</button><button class="sb" id="pst" type="button">لصق من الحافظة</button></div>
     </div>
     <div class="dev fx"><span>المبرمج صالح</span></div>
-  </section>
-
-  <section class="view" id="v-add">
-    <div class="card"><h2>➕ إضافة كود VLESS</h2>
-      <textarea id="inp" placeholder="vless://uuid@host:443?type=ws&security=tls&sni=example.com#اسم"></textarea>
-      <div class="row2"><button class="pb" id="add" type="button">إضافة</button><button class="sb" id="pst2" type="button">لصق</button></div>
-    </div>
   </section>
 
   <section class="view" id="v-dev">
@@ -179,14 +171,12 @@ textarea{width:100%;min-height:120px;border-radius:14px;border:1px solid var(--b
       <div class="set"><span>الاشتراك: <b id="subt">—</b></span><button id="addc" type="button">إضافة كود</button></div>
       <div class="set"><span>ترتيب السيرفرات</span><button id="srt2" type="button">الأسرع</button></div>
       <div class="set"><span>فحص كل السيرفرات</span><button id="tst" type="button">⚡ فحص</button></div>
-      <div class="set"><span>حذف كل السيرفرات</span><button id="clr" type="button" style="background:#b4233f">حذف الكل</button></div>
     </div>
   </section>
 </div>
 
 <nav class="nav">
   <button class="on" data-v="home" type="button"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>الرئيسية</button>
-  <button data-v="add" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>إضافة</button>
   <button data-v="dev" type="button"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.8 0 4.5 1.9 4.5 5"/></svg>المطورين</button>
   <button data-v="set" type="button"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>الضبط</button>
 </nav>
@@ -278,7 +268,7 @@ function unpack(x){
   var l=SC.open(x.e),p=l&&parse(l);if(!p)return null;
   p.id=x.id;p.ping=x.ping;p.remote=true;return p;
 }
-try{var s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){servers=(s.list||[]).map(unpack).filter(Boolean);sel=s.sel||null}}catch(e){}
+try{var s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){servers=(s.list||[]).map(unpack).filter(function(v){return v&&v.remote});sel=s.sel||null;if(!servers.some(function(v){return v.id===sel}))sel=servers[0]?servers[0].id:null}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({list:servers.map(function(v){return v.remote?{id:v.id,ping:v.ping,e:SC.seal(v.link)}:v}),sel:sel}))}catch(e){}}
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function toast(t,c){var e=$("toast");e.textContent=t;e.className="on "+(c||"");clearTimeout(toast.t);toast.t=setTimeout(function(){e.className=""},2600)}
@@ -305,7 +295,7 @@ function topSig(v){
 function render(){
   $("cnt").textContent=servers.length;
   var h="";
-  if(!servers.length)h='<div class="empty">ما في سيرفرات، اضغط إضافة سيرفر</div>';
+  if(!servers.length)h='<div class="empty">ما في سيرفرات حالياً</div>';
   view().forEach(function(v){
     var l=lvl(v.ping);
     h+='<div class="sv'+(v.id===sel?' sel':'')+'" data-id="'+v.id+'"><div class="nm">'+esc(v.name)+'</div><div class="pi">PING • <span class="c'+l+'">'+ptxt(v)+'</span> · '+esc(v.net)+' · '+esc(v.sec)+'</div>'+(v.remote?'':'<div class="acts"><button data-a="edit" type="button">تعديل</button><button data-a="share" type="button">مشاركة</button><button data-a="del" class="red" type="button">حذف</button></div>')+'</div>';
@@ -329,17 +319,6 @@ function render(){
 }
 function setState(s){if(s==="on"&&state!=="on"){qs=[];setTimeout(qTick,700)}state=s;render()}
 function toggleSort(){sortMode=sortMode==="ping"?"add":"ping";render()}
-function addText(t){
-  var ls=t.split(/\s+/).filter(Boolean),ok=0,bad=0;
-  ls.forEach(function(l){var p=parse(l);if(p){if(!servers.some(function(v){return v.link===p.link})){servers.push(p);if(!sel)sel=p.id;ok++}}else bad++});
-  if(ok){save();render();testAll();toast("تمت إضافة "+ok+" سيرفر ✓","o");return true}
-  toast(bad?"الكود غير صحيح، لازم يبدأ بـ vless://":"ما لكيت كود VLESS","e");return false;
-}
-function readClip(cb){
-  if(window.Android&&Android.paste){cb(Android.paste());return}
-  if(navigator.clipboard&&navigator.clipboard.readText){navigator.clipboard.readText().then(cb).catch(function(){toast("اللصق مو متاح، الصق يدوي","e")})}
-  else toast("اللصق مو متاح، الصق يدوي","e");
-}
 function copyText(t){
   if(window.Android&&Android.copy){Android.copy(t);return true}
   try{var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();var r=document.execCommand("copy");document.body.removeChild(a);return r}catch(e){return false}
@@ -383,19 +362,10 @@ $("edsave").onclick=function(){
   $("md").className="modal";save();render();testAll();toast("تم الحفظ ✓","o");
 };
 $("edcancel").onclick=function(){$("md").className="modal"};
-$("add").onclick=function(){if(addText($("inp").value)){$("inp").value="";show("home")}};
-$("pst").onclick=function(){readClip(function(t){addText(t||"")})};
-$("pst2").onclick=function(){readClip(function(t){$("inp").value=t||""})};
-$("goadd").onclick=function(){show("add")};
 $("srt").onclick=toggleSort;$("srt2").onclick=toggleSort;
 $("tst").onclick=testAll;
-$("clr").onclick=function(){
-  var b=$("clr");if(b.getAttribute("data-c")!=="1"){b.setAttribute("data-c","1");b.textContent="تأكيد؟";setTimeout(function(){b.setAttribute("data-c","0");b.textContent="حذف الكل"},3000);return}
-  if(state!=="off"&&window.Android)Android.disconnect();
-  servers=servers.filter(function(v){return v.remote});sel=servers[0]?servers[0].id:null;state="off";save();render();toast("تم الحذف","o");
-};
 function show(v){
-  ["home","add","dev","set"].forEach(function(n){$("v-"+n).className="view"+(n===v?" on":"")});
+  ["home","dev","set"].forEach(function(n){$("v-"+n).className="view"+(n===v?" on":"")});
   var bs=document.querySelectorAll(".nav button");for(var i=0;i<bs.length;i++)bs[i].className=bs[i].getAttribute("data-v")===v?"on":"";
 }
 var nb=document.querySelectorAll(".nav button");
@@ -491,14 +461,15 @@ function sget(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.pars
 function sset(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function syncServers(list){
   if(!Array.isArray(list))return;
+  function base(l){return l.split("#")[0]}
   var want={},added=0,changed=false;
-  list.forEach(function(x){var l=x&&typeof x.e==="string"?SC.open(x.e):null;if(l&&parse(l))want[l.trim()]=1});
-  var keep=servers.filter(function(v){return!v.remote||want[v.link]});
+  list.forEach(function(x){var l=x&&typeof x.e==="string"?SC.open(x.e):null;if(l&&parse(l))want[base(l.trim())]=l.trim()});
+  var keep=servers.filter(function(v){return want[base(v.link)]});
   if(keep.length!==servers.length){servers=keep;changed=true}
-  Object.keys(want).forEach(function(l){
-    var v=servers.filter(function(x){return x.link===l})[0];
-    if(!v){v=parse(l);servers.push(v);added++;changed=true}
-    if(!v.remote){v.remote=true;changed=true}
+  Object.keys(want).forEach(function(k){
+    var l=want[k],v=servers.filter(function(x){return base(x.link)===k})[0];
+    if(!v){v=parse(l);v.remote=true;servers.push(v);added++;changed=true}
+    else if(v.link!==l){v.link=l;v.name=parse(l).name;changed=true}
   });
   if(!changed)return;
   if(!cur()){
