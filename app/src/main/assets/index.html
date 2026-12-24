@@ -174,6 +174,11 @@ html.lock,html.lock body{overflow:hidden;height:100%;min-height:0;overscroll-beh
       <div class="set"><span>ترتيب السيرفرات</span><button id="srt2" type="button">الأسرع</button></div>
       <div class="set"><span>فحص كل السيرفرات</span><button id="tst" type="button">⚡ فحص</button></div>
     </div>
+    <div class="card" style="text-align:center"><h2>⭐ قيّم التطبيق</h2>
+      <div id="stars" dir="ltr" style="font-size:40px;letter-spacing:6px;color:#ffc83d;margin:8px 0"><span data-n="1">☆</span><span data-n="2">☆</span><span data-n="3">☆</span><span data-n="4">☆</span><span data-n="5">☆</span></div>
+      <div class="row2"><button class="pb" id="rsend" type="button">إرسال التقييم</button></div>
+      <p id="rmsg" style="margin:10px 0 0"></p>
+    </div>
   </section>
 </div>
 
@@ -497,7 +502,7 @@ $("gcancel").onclick=function(){$("gate").className="gate"};
 $("addc").onclick=function(){$("gcode").value="";gateShow("",true)};
 actCheck();setTimeout(actCheck,0);setInterval(actCheck,10000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)actCheck()});
-var APP_VERSION=(window.Android&&Android.version&&Android.version())||7,SURL="",updDismissed=false,updUrl="",updState=0;
+var APP_VERSION=(window.Android&&Android.version&&Android.version())||8,SURL="",updDismissed=false,updUrl="",updState=0;
 try{SURL=(window.Android&&Android.getStatusUrl)?Android.getStatusUrl():""}catch(e){}
 if(!SURL&&window.APP_CFG&&window.APP_CFG.STATUS_URL)SURL=window.APP_CFG.STATUS_URL;
 function sget(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}}
@@ -573,6 +578,27 @@ $("updgo").onclick=function(){
   if(updState===2){Android.installUpdate();return}
   if(updState===0){updState=1;$("upds").textContent="";$("updgo").textContent="جاري التنزيل...";Android.downloadUpdate(updUrl)}
 };
+(function(){
+  var pick=0,TEN=10*864e5;
+  function last(){try{return JSON.parse(localStorage.getItem("rating"))}catch(e){return null}}
+  function left(){var r=last(),d=r?r.at+TEN-Date.now():0;return d>0&&d<=TEN?Math.ceil(d/864e5):0}
+  function draw(){
+    var d=left(),n=d?last().n:pick;
+    Array.prototype.forEach.call($("stars").children,function(x){x.textContent=+x.getAttribute("data-n")<=n?"★":"☆"});
+    $("rsend").disabled=!!d||!pick;$("rsend").style.opacity=d||!pick?".5":"1";
+    $("rmsg").textContent=d?"شكراً على تقييمك، تكدر تقيّم مرة ثانية بعد "+d+" يوم":"";
+  }
+  $("stars").onclick=function(e){var n=+e.target.getAttribute("data-n");if(n&&!left()){pick=n;draw()}};
+  $("rsend").onclick=function(){
+    if(!pick||left())return;
+    var t=document.createElement("textarea");t.value="تقييمي لتطبيق VPN service: "+"⭐".repeat(pick)+" ("+pick+" من 5)";
+    document.body.appendChild(t);t.select();try{document.execCommand("copy")}catch(e){}t.remove();
+    try{localStorage.setItem("rating",JSON.stringify({n:pick,at:Date.now()}))}catch(e){}
+    draw();$("rmsg").textContent="انتسخ تقييمك، الصقه بالمحادثة ودوس إرسال";
+    setTimeout(function(){window.location.href="https://ig.me/m/al_crbc1"},1200);
+  };
+  document.querySelector('[data-v="set"]').addEventListener("click",draw);draw();
+})();
 window.onUpd=function(st,v){
   var b=$("updgo");
   if(st==="p"){if(+v>=0)b.textContent="جاري التنزيل "+v+"%"}
