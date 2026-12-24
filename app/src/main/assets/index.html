@@ -454,7 +454,7 @@ $("gcancel").onclick=function(){$("gate").className="gate"};
 $("addc").onclick=function(){$("gcode").value="";gateShow("",true)};
 actCheck();setTimeout(actCheck,0);setInterval(actCheck,10000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)actCheck()});
-var APP_VERSION=2,SURL="",updDismissed=false,updUrl="";
+var APP_VERSION=(window.Android&&Android.version&&Android.version())||3,SURL="",updDismissed=false,updUrl="";
 try{SURL=(window.Android&&Android.getStatusUrl)?Android.getStatusUrl():""}catch(e){}
 if(!SURL&&window.APP_CFG&&window.APP_CFG.STATUS_URL)SURL=window.APP_CFG.STATUS_URL;
 function sget(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}}

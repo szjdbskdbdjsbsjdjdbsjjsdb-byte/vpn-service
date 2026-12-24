@@ -109,6 +109,13 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        @SuppressWarnings("deprecation")
+        public int version() {
+            try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; }
+            catch (Exception e) { return 0; }
+        }
+
+        @JavascriptInterface
         public void disconnect() {
             startService(new Intent(MainActivity.this, VpnSvc.class).setAction("stop"));
         }
