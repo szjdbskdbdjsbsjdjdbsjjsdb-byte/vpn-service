@@ -40,6 +40,8 @@ public class MainActivity extends Activity {
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
         web.setBackgroundColor(0xFF0F1226);
+        web.setOverScrollMode(android.view.View.OVER_SCROLL_NEVER);
+        web.setVerticalScrollBarEnabled(false);
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
@@ -113,6 +115,18 @@ public class MainActivity extends Activity {
         public int version() {
             try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; }
             catch (Exception e) { return 0; }
+        }
+
+        @JavascriptInterface
+        public void downloadUpdate(final String url) {
+            Updater.download(MainActivity.this, url, (st, v) -> runOnUiThread(() ->
+                    web.evaluateJavascript("window.onUpd&&window.onUpd(" + JSONObject.quote(st)
+                            + "," + JSONObject.quote(v) + ")", null)));
+        }
+
+        @JavascriptInterface
+        public void installUpdate() {
+            runOnUiThread(() -> Updater.install(MainActivity.this));
         }
 
         @JavascriptInterface
