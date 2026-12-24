@@ -18,7 +18,84 @@ public class ConfigBuilder {
         return (v == null || v.isEmpty()) ? d : v;
     }
 
+    private static JSONObject tunIn() throws Exception {
+        return new JSONObject().put("tag", "tun-in").put("protocol", "tun")
+                .put("settings", new JSONObject().put("name", "xray0").put("MTU", 1500).put("userLevel", 0))
+                .put("sniffing", new JSONObject().put("enabled", true).put("routeOnly", true)
+                        .put("destOverride", new JSONArray(Arrays.asList("http", "tls", "quic"))));
+    }
+
+    private static JSONObject child(JSONObject o, String k) throws Exception {
+        JSONObject c = o.optJSONObject(k);
+        if (c == null) { c = new JSONObject(); o.put(k, c); }
+        return c;
+    }
+
+    // resolve a server domain to an IP, keeping the domain for TLS / Host
+    private static void resolve(JSONObject server, JSONObject out) throws Exception {
+        String host = server.optString("address", "");
+        if (host.isEmpty() || host.contains(":") || host.matches("[0-9.]+")) return;
+        InetAddress[] all = InetAddress.getAllByName(host);
+        InetAddress pick = all[0];
+        for (InetAddress a : all) {
+            if (a instanceof Inet4Address) { pick = a; break; }
+        }
+        server.put("address", pick.getHostAddress());
+        JSONObject ss = out.optJSONObject("streamSettings");
+        if (ss == null) return;
+        if ("tls".equals(ss.optString("security"))) {
+            JSONObject t = child(ss, "tlsSettings");
+            if (t.optString("serverName", "").isEmpty()) t.put("serverName", host);
+        }
+        String net = ss.optString("network");
+        if (net.equals("ws") || net.equals("httpupgrade") || net.equals("xhttp")) {
+            JSONObject w = child(ss, net + "Settings");
+            JSONObject h = w.optJSONObject("headers");
+            if (w.optString("host", "").isEmpty() && (h == null || h.optString("Host", "").isEmpty())) w.put("host", host);
+        }
+    }
+
+    // raw Xray/V2Ray JSON: keep its outbounds and routing, use our own TUN inbound
+    private static String raw(String text) throws Exception {
+        JSONObject c = new JSONObject(text);
+        JSONArray obs = c.optJSONArray("outbounds");
+        if (obs == null || obs.length() == 0) throw new Exception("كود JSON غير صحيح");
+        JSONArray keep = new JSONArray();
+        java.util.Set<String> dnsTags = new java.util.HashSet<>();
+        for (int i = 0; i < obs.length(); i++) {
+            JSONObject o = obs.getJSONObject(i);
+            if ("dns".equals(o.optString("protocol"))) { dnsTags.add(o.optString("tag")); continue; }
+            keep.put(o);
+            JSONObject st = o.optJSONObject("settings");
+            if (st == null) continue;
+            JSONArray list = st.optJSONArray("vnext");
+            if (list == null) list = st.optJSONArray("servers");
+            if (list == null) resolve(st, o);
+            else for (int j = 0; j < list.length(); j++) resolve(list.getJSONObject(j), o);
+        }
+        JSONObject routing = c.optJSONObject("routing");
+        JSONArray rules = routing == null ? null : routing.optJSONArray("rules");
+        if (rules != null) {
+            JSONArray ok = new JSONArray();
+            for (int i = 0; i < rules.length(); i++) {
+                JSONObject r = rules.getJSONObject(i);
+                String s = r.toString();
+                // the app ships no geo files
+                if (s.contains("geoip:") || s.contains("geosite:") || s.contains("ext:")
+                        || dnsTags.contains(r.optString("outboundTag"))) continue;
+                ok.put(r);
+            }
+            routing.put("rules", ok);
+        }
+        for (String k : new String[]{"remarks", "dns", "fakedns", "api", "stats", "metrics"}) c.remove(k);
+        c.put("outbounds", keep);
+        c.put("inbounds", new JSONArray().put(tunIn()));
+        c.put("log", new JSONObject().put("loglevel", "warning"));
+        return c.toString();
+    }
+
     public static String build(String link) throws Exception {
+        if (link.trim().startsWith("{")) return raw(link.trim());
         Matcher m = Pattern.compile(
                 "^vless://([^@\\s]+)@(\\[[^\\]]+\\]|[^:/?#\\s]+):(\\d+)/?\\??([^#\\s]*)#?(.*)$",
                 Pattern.CASE_INSENSITIVE).matcher(link.trim());

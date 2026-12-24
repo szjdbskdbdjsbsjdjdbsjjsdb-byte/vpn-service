@@ -188,6 +188,19 @@ textarea{width:100%;min-height:120px;border-radius:14px;border:1px solid var(--b
 <div id="toast"></div>
 <div class="gate" id="mnt" style="z-index:60"><div class="gk"><div style="font-size:56px">🛠</div><h2 style="margin:8px 0 6px;font-size:24px">التطبيق تحت الصيانة</h2><p class="mut" id="mntm" style="white-space:pre-wrap;line-height:1.9;margin:0"></p><p class="mut" style="font-size:12px;margin-top:14px">يرجع تلقائياً بعد انتهاء الصيانة</p></div></div>
 <div class="modal" id="ntc" style="z-index:50"><div class="mb"><h2 id="ntt" style="margin:0 0 10px;font-size:18px">📢 إشعار</h2><p id="ntm" style="line-height:1.9;white-space:pre-wrap;margin:0 0 4px"></p><div class="row2"><button class="pb" id="ntok" type="button">حسناً</button></div></div></div>
+<style>
+#lan{display:none;position:fixed;inset:0;z-index:50;background:rgba(10,5,30,.88);text-align:center;overflow:hidden}
+#lan.on{display:block}
+#lan .row{display:flex;justify-content:space-around;perspective:600px}
+#lan .sw{width:20%;transform-origin:50% 0;animation:lsw 2.6s ease-in-out infinite alternate}
+#lan .sw:nth-child(even){margin-top:50px;animation-delay:-1.3s}
+#lan svg{width:100%;filter:drop-shadow(0 0 14px #ffb52e);animation:lsp 3s linear infinite}
+#lan-t{margin:40px 24px;color:#ffe29a;font-size:28px;font-weight:700;line-height:1.8;white-space:pre-wrap;word-break:break-word}
+#lan small{color:#cbb8ff}
+@keyframes lsw{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+@keyframes lsp{to{transform:rotateY(360deg)}}
+</style>
+<div id="lan"><div class="row"><div class="sw"><svg viewBox="0 0 60 130"><path d="M30 0V22" stroke="#e8c15a" stroke-width="2"/><circle cx="30" cy="25" r="4" fill="none" stroke="#e8c15a" stroke-width="2"/><path d="M14 46Q30 22 46 46Z" fill="#e8c15a"/><path d="M14 46H46L52 72L42 102H18L8 72Z" fill="#ffd36b" stroke="#b8862b" stroke-width="3"/><path d="M30 46V102M14 46L22 72L18 102M46 46L38 72L42 102M8 72H52" stroke="#b8862b" stroke-width="2" fill="none"/><path d="M18 102H42L36 114H24Z" fill="#e8c15a"/></svg></div><div class="sw"><svg viewBox="0 0 60 130"><path d="M30 0V22" stroke="#e8c15a" stroke-width="2"/><circle cx="30" cy="25" r="4" fill="none" stroke="#e8c15a" stroke-width="2"/><path d="M14 46Q30 22 46 46Z" fill="#e8c15a"/><path d="M14 46H46L52 72L42 102H18L8 72Z" fill="#ffd36b" stroke="#b8862b" stroke-width="3"/><path d="M30 46V102M14 46L22 72L18 102M46 46L38 72L42 102M8 72H52" stroke="#b8862b" stroke-width="2" fill="none"/><path d="M18 102H42L36 114H24Z" fill="#e8c15a"/></svg></div><div class="sw"><svg viewBox="0 0 60 130"><path d="M30 0V22" stroke="#e8c15a" stroke-width="2"/><circle cx="30" cy="25" r="4" fill="none" stroke="#e8c15a" stroke-width="2"/><path d="M14 46Q30 22 46 46Z" fill="#e8c15a"/><path d="M14 46H46L52 72L42 102H18L8 72Z" fill="#ffd36b" stroke="#b8862b" stroke-width="3"/><path d="M30 46V102M14 46L22 72L18 102M46 46L38 72L42 102M8 72H52" stroke="#b8862b" stroke-width="2" fill="none"/><path d="M18 102H42L36 114H24Z" fill="#e8c15a"/></svg></div><div class="sw"><svg viewBox="0 0 60 130"><path d="M30 0V22" stroke="#e8c15a" stroke-width="2"/><circle cx="30" cy="25" r="4" fill="none" stroke="#e8c15a" stroke-width="2"/><path d="M14 46Q30 22 46 46Z" fill="#e8c15a"/><path d="M14 46H46L52 72L42 102H18L8 72Z" fill="#ffd36b" stroke="#b8862b" stroke-width="3"/><path d="M30 46V102M14 46L22 72L18 102M46 46L38 72L42 102M8 72H52" stroke="#b8862b" stroke-width="2" fill="none"/><path d="M18 102H42L36 114H24Z" fill="#e8c15a"/></svg></div></div><p id="lan-t"></p><small>المس الشاشة للإغلاق</small></div>
 <div class="modal" id="upd" style="z-index:55"><div class="mb" style="text-align:center"><div style="font-size:44px">⬆️</div><h2 style="margin:6px 0;font-size:20px">تحديث جديد</h2><p id="updm" style="line-height:1.9;white-space:pre-wrap;margin:0 0 4px"></p><div class="row2"><button class="pb" id="updgo" type="button">تحديث الآن</button><button class="sb" id="updlater" type="button">لاحقاً</button></div></div></div>
 <div class="gate" id="gate"><div class="gk">
   <svg width="64" height="64" viewBox="0 0 24 24"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><path fill="url(#g2)" d="M12 2 4 5.5v5.6c0 4.6 3.2 8.9 8 10.4 4.8-1.5 8-5.8 8-10.4V5.5z"/><path fill="#0b0614" d="m10.6 14.6-2.4-2.4 1.1-1.1 1.3 1.3 3.7-3.7 1.1 1.1z"/></svg>
@@ -272,8 +285,20 @@ try{var s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){servers=(s.list||[
 function save(){try{localStorage.setItem(KEY,JSON.stringify({list:servers.map(function(v){return v.remote?{id:v.id,ping:v.ping,e:SC.seal(v.link)}:v}),sel:sel}))}catch(e){}}
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function toast(t,c){var e=$("toast");e.textContent=t;e.className="on "+(c||"");clearTimeout(toast.t);toast.t=setTimeout(function(){e.className=""},2600)}
+function srv(o){
+  var a=(o&&o.outbounds)||[],i,s,e;
+  for(i=0;i<a.length;i++){s=a[i].settings||{};e=(s.vnext||s.servers||[])[0]||s;
+    if(e.address&&+e.port){var t=a[i].streamSettings||{};return{host:String(e.address),port:+e.port,net:t.network||"tcp",sec:t.security||"none"}}}
+  return null;
+}
+function js(l){try{return l.charAt(0)==="{"?JSON.parse(l):null}catch(e){return null}}
+function base(l){var o=js(l);if(!o)return l.split("#")[0];delete o.remarks;return JSON.stringify(o)}
 function parse(l){
   l=l.trim();
+  if(l.charAt(0)==="{"){
+    var o=js(l),x=o&&srv(o);if(!x)return null;
+    return{id:Date.now()+Math.random().toString(36).slice(2,6),link:l,host:x.host,port:x.port,name:String(o.remarks||x.host),net:x.net,sec:x.sec,sni:"",flow:""};
+  }
   var m=l.match(/^vless:\/\/([^@\s]+)@(\[[^\]]+\]|[^:\/?#\s]+):(\d+)\/?\??([^#\s]*)#?(.*)$/i);
   if(!m)return null;
   var p=new URLSearchParams(m[4]),name="";
@@ -454,14 +479,13 @@ $("gcancel").onclick=function(){$("gate").className="gate"};
 $("addc").onclick=function(){$("gcode").value="";gateShow("",true)};
 actCheck();setTimeout(actCheck,0);setInterval(actCheck,10000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)actCheck()});
-var APP_VERSION=(window.Android&&Android.version&&Android.version())||3,SURL="",updDismissed=false,updUrl="";
+var APP_VERSION=(window.Android&&Android.version&&Android.version())||4,SURL="",updDismissed=false,updUrl="";
 try{SURL=(window.Android&&Android.getStatusUrl)?Android.getStatusUrl():""}catch(e){}
 if(!SURL&&window.APP_CFG&&window.APP_CFG.STATUS_URL)SURL=window.APP_CFG.STATUS_URL;
 function sget(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}}
 function sset(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function syncServers(list){
   if(!Array.isArray(list))return;
-  function base(l){return l.split("#")[0]}
   var want={},added=0,changed=false;
   list.forEach(function(x){var l=x&&typeof x.e==="string"?SC.open(x.e):null;if(l&&parse(l))want[base(l.trim())]=l.trim()});
   var keep=servers.filter(function(v){return want[base(v.link)]});
@@ -478,9 +502,18 @@ function syncServers(list){
   }
   save();render();if(added)testAll();
 }
+function lantern(x){
+  var box=$("lan");
+  if(!x||!x.on){box.className="";return}
+  try{if(localStorage.getItem("lan_seen")===String(x.id))return;localStorage.setItem("lan_seen",String(x.id))}catch(e){}
+  $("lan-t").textContent=x.text||"رمضان كريم";box.className="on";
+  clearTimeout(box.tm);box.tm=setTimeout(function(){box.className=""},15000);
+  box.onclick=function(){box.className=""};
+}
 function applyStatus(s){
   if(!s)return;
   syncServers(s.servers);
+  lantern(s.lantern);
   var m=s.maintenance;
   if(m&&m.on){
     $("mntm").textContent=m.msg||"نعود قريباً";$("mnt").className="gate on";
