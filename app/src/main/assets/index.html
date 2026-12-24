@@ -502,7 +502,7 @@ $("gcancel").onclick=function(){$("gate").className="gate"};
 $("addc").onclick=function(){$("gcode").value="";gateShow("",true)};
 actCheck();setTimeout(actCheck,0);setInterval(actCheck,10000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)actCheck()});
-var APP_VERSION=(window.Android&&Android.version&&Android.version())||8,SURL="",updDismissed=false,updUrl="",updState=0;
+var APP_VERSION=(window.Android&&Android.version&&Android.version())||10,SURL="",updDismissed=false,updUrl="",updState=0;
 try{SURL=(window.Android&&Android.getStatusUrl)?Android.getStatusUrl():""}catch(e){}
 if(!SURL&&window.APP_CFG&&window.APP_CFG.STATUS_URL)SURL=window.APP_CFG.STATUS_URL;
 function sget(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}}
@@ -586,16 +586,13 @@ $("updgo").onclick=function(){
     var d=left(),n=d?last().n:pick;
     Array.prototype.forEach.call($("stars").children,function(x){x.textContent=+x.getAttribute("data-n")<=n?"★":"☆"});
     $("rsend").disabled=!!d||!pick;$("rsend").style.opacity=d||!pick?".5":"1";
-    $("rmsg").textContent=d?"شكراً على تقييمك، تكدر تقيّم مرة ثانية بعد "+d+" يوم":"";
+    $("rmsg").textContent=d?"شكراً، تقييمك يهمنا":"";
   }
   $("stars").onclick=function(e){var n=+e.target.getAttribute("data-n");if(n&&!left()){pick=n;draw()}};
   $("rsend").onclick=function(){
     if(!pick||left())return;
-    var t=document.createElement("textarea");t.value="تقييمي لتطبيق VPN service: "+"⭐".repeat(pick)+" ("+pick+" من 5)";
-    document.body.appendChild(t);t.select();try{document.execCommand("copy")}catch(e){}t.remove();
     try{localStorage.setItem("rating",JSON.stringify({n:pick,at:Date.now()}))}catch(e){}
-    draw();$("rmsg").textContent="انتسخ تقييمك، الصقه بالمحادثة ودوس إرسال";
-    setTimeout(function(){window.location.href="https://ig.me/m/al_crbc1"},1200);
+    draw();$("rmsg").textContent="شكراً، تقييمك يهمنا";
   };
   document.querySelector('[data-v="set"]').addEventListener("click",draw);draw();
 })();
