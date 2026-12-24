@@ -189,18 +189,34 @@ textarea{width:100%;min-height:120px;border-radius:14px;border:1px solid var(--b
 <div class="gate" id="mnt" style="z-index:60"><div class="gk"><div style="font-size:56px">🛠</div><h2 style="margin:8px 0 6px;font-size:24px">التطبيق تحت الصيانة</h2><p class="mut" id="mntm" style="white-space:pre-wrap;line-height:1.9;margin:0"></p><p class="mut" style="font-size:12px;margin-top:14px">يرجع تلقائياً بعد انتهاء الصيانة</p></div></div>
 <div class="modal" id="ntc" style="z-index:50"><div class="mb"><h2 id="ntt" style="margin:0 0 10px;font-size:18px">📢 إشعار</h2><p id="ntm" style="line-height:1.9;white-space:pre-wrap;margin:0 0 4px"></p><div class="row2"><button class="pb" id="ntok" type="button">حسناً</button></div></div></div>
 <style>
-#lan{display:none;position:fixed;inset:0;z-index:50;background:rgba(10,5,30,.88);text-align:center;overflow:hidden}
+#lan{display:none;position:fixed;left:0;right:0;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:50;text-align:center;overflow:hidden;pointer-events:none}
 #lan.on{display:block}
-#lan .row{display:flex;justify-content:space-around;perspective:600px}
-#lan .sw{width:20%;transform-origin:50% 0;animation:lsw 2.6s ease-in-out infinite alternate}
-#lan .sw:nth-child(even){margin-top:50px;animation-delay:-1.3s}
-#lan svg{width:100%;filter:drop-shadow(0 0 14px #ffb52e);animation:lsp 3s linear infinite}
-#lan-t{margin:40px 24px;color:#ffe29a;font-size:28px;font-weight:700;line-height:1.8;white-space:pre-wrap;word-break:break-word}
-#lan small{color:#cbb8ff}
-@keyframes lsw{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
-@keyframes lsp{to{transform:rotateY(360deg)}}
+#lan-box{margin:0 14px 16px;padding:10px 14px;max-height:30vh;overflow:hidden;border-radius:18px;background:rgba(255,248,225,.95);color:#3a2060;font-size:18px;font-weight:700;line-height:1.7;white-space:pre-wrap;word-break:break-word;visibility:hidden}
+#lan.write #lan-box{visibility:visible}
+#lan .row{display:flex;direction:ltr;justify-content:center;transform:translateX(-110%);transition:transform 4s linear}
+#lan.enter .row{transform:none}
+#lan.out .row{transform:translateX(110%)}
+#lan .ch{width:25%;max-width:120px}
+#lan svg{width:100%;overflow:visible}
+#lan.walk svg{animation:hop .3s ease-in-out infinite alternate}
+#lan.walk .la,#lan.walk .lb{animation:step .3s ease-in-out infinite alternate}
+#lan .la{transform-origin:38px 108px}#lan .lb{transform-origin:62px 108px}
+#lan.walk .lb{animation-direction:alternate-reverse}
+#lan .hand{transform-origin:80px 76px;animation:wave .45s ease-in-out infinite alternate}
+#lan.write .ch:nth-child(2) .hand{animation:pen .18s linear infinite alternate}
+#lan.write .ch:not(:nth-child(2)) .mv{animation:play 5s ease-in-out infinite}
+#lan.write .ch:nth-child(3) .mv{animation-delay:-2.5s}
+#lan .eye{transform-box:fill-box;transform-origin:center;animation:blink 3s infinite}
+#lan .st{animation:steam 1s ease-in-out infinite alternate}
+@keyframes step{from{transform:rotate(-28deg)}to{transform:rotate(28deg)}}
+@keyframes pen{from{transform:rotate(-8deg)}to{transform:rotate(14deg) translateX(4px)}}
+@keyframes play{0%,30%,100%{transform:none}38%{transform:translateX(12px) rotate(18deg)}46%{transform:translateX(-12px) rotate(-18deg)}55%{transform:none}65%{transform:translateY(-30px) rotate(0)}80%{transform:translateY(0) rotate(360deg)}81%{transform:none}}
+@keyframes hop{to{transform:translateY(-6px)}}
+@keyframes wave{to{transform:rotate(38deg)}}
+@keyframes blink{0%,92%,100%{transform:none}95%{transform:scaleY(.1)}}
+@keyframes steam{to{transform:translateY(-6px);opacity:.3}}
 </style>
-<div id="lan"><div class="row"><div class="sw"><svg viewBox="0 0 60 130"><path d="M30 0V22" stroke="#e8c15a" stroke-width="2"/><circle cx="30" cy="25" r="4" fill="none" stroke="#e8c15a" stroke-width="2"/><path d="M14 46Q30 22 46 46Z" fill="#e8c15a"/><path d="M14 46H46L52 72L42 102H18L8 72Z" fill="#ffd36b" stroke="#b8862b" stroke-width="3"/><path d="M30 46V102M14 46L22 72L18 102M46 46L38 72L42 102M8 72H52" stroke="#b8862b" stroke-width="2" fill="none"/><path d="M18 102H42L36 114H24Z" fill="#e8c15a"/></svg></div><div class="sw"><svg viewBox="0 0 60 130"><path d="M30 0V22" stroke="#e8c15a" stroke-width="2"/><circle cx="30" cy="25" r="4" fill="none" stroke="#e8c15a" stroke-width="2"/><path d="M14 46Q30 22 46 46Z" fill="#e8c15a"/><path d="M14 46H46L52 72L42 102H18L8 72Z" fill="#ffd36b" stroke="#b8862b" stroke-width="3"/><path d="M30 46V102M14 46L22 72L18 102M46 46L38 72L42 102M8 72H52" stroke="#b8862b" stroke-width="2" fill="none"/><path d="M18 102H42L36 114H24Z" fill="#e8c15a"/></svg></div><div class="sw"><svg viewBox="0 0 60 130"><path d="M30 0V22" stroke="#e8c15a" stroke-width="2"/><circle cx="30" cy="25" r="4" fill="none" stroke="#e8c15a" stroke-width="2"/><path d="M14 46Q30 22 46 46Z" fill="#e8c15a"/><path d="M14 46H46L52 72L42 102H18L8 72Z" fill="#ffd36b" stroke="#b8862b" stroke-width="3"/><path d="M30 46V102M14 46L22 72L18 102M46 46L38 72L42 102M8 72H52" stroke="#b8862b" stroke-width="2" fill="none"/><path d="M18 102H42L36 114H24Z" fill="#e8c15a"/></svg></div><div class="sw"><svg viewBox="0 0 60 130"><path d="M30 0V22" stroke="#e8c15a" stroke-width="2"/><circle cx="30" cy="25" r="4" fill="none" stroke="#e8c15a" stroke-width="2"/><path d="M14 46Q30 22 46 46Z" fill="#e8c15a"/><path d="M14 46H46L52 72L42 102H18L8 72Z" fill="#ffd36b" stroke="#b8862b" stroke-width="3"/><path d="M30 46V102M14 46L22 72L18 102M46 46L38 72L42 102M8 72H52" stroke="#b8862b" stroke-width="2" fill="none"/><path d="M18 102H42L36 114H24Z" fill="#e8c15a"/></svg></div></div><p id="lan-t"></p><small>المس الشاشة للإغلاق</small></div>
+<div id="lan"><div id="lan-box"><span id="lan-t"></span></div><div class="row"><div class="ch"><div class="mv"><svg viewBox="-15 0 130 140"><path class="la" d="M38 108V130H28" stroke="#e0a81f" stroke-width="7" fill="none" stroke-linecap="round"/><path class="lb" d="M62 108V130H72" stroke="#e0a81f" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M20 78L0 96" stroke="#e0a81f" stroke-width="7" stroke-linecap="round"/><path class="hand" d="M80 76L106 48" stroke="#e0a81f" stroke-width="7" stroke-linecap="round"/><path d="M62 8C20 10 6 50 14 78C24 112 66 122 92 98C62 104 46 82 72 52C88 34 84 14 62 8Z" fill="#ffd54a"/><g class="eye"><circle cx="38" cy="52" r="7" fill="#fff"/><circle cx="58" cy="52" r="7" fill="#fff"/><circle cx="39" cy="53" r="3.5" fill="#222"/><circle cx="59" cy="53" r="3.5" fill="#222"/></g><path d="M38 66Q50 84 62 66Z" fill="#7a1f2b"/></svg></div></div><div class="ch"><div class="mv"><svg viewBox="-15 0 130 140"><path class="la" d="M38 108V130H28" stroke="#d8e8f0" stroke-width="7" fill="none" stroke-linecap="round"/><path class="lb" d="M62 108V130H72" stroke="#d8e8f0" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M20 78L0 96" stroke="#d8e8f0" stroke-width="7" stroke-linecap="round"/><path class="hand" d="M80 76L106 48" stroke="#d8e8f0" stroke-width="7" stroke-linecap="round"/><path d="M22 26H78C78 50 64 56 66 70C68 84 80 90 74 112H26C20 90 32 84 34 70C36 56 22 50 22 26Z" fill="#dff4ff" opacity=".35" stroke="#fff" stroke-width="3"/><path d="M26 40H74C70 54 64 58 66 70C68 84 77 92 72 108H28C23 92 32 84 34 70C36 58 30 54 26 40Z" fill="#c2561a"/><path class="st" d="M40 20q-7-9 0-17M60 20q-7-9 0-17" stroke="#fff" stroke-width="3" fill="none"/><g class="eye"><circle cx="38" cy="66" r="7" fill="#fff"/><circle cx="62" cy="66" r="7" fill="#fff"/><circle cx="39" cy="67" r="3.5" fill="#222"/><circle cx="63" cy="67" r="3.5" fill="#222"/></g><path d="M38 80Q50 98 62 80Z" fill="#7a1f2b"/><g class="hand"><path d="M100 56L122 28" stroke="#ffb52e" stroke-width="9"/><path d="M100 56l-4 12 11-6z" fill="#333"/></g></svg></div></div><div class="ch"><div class="mv"><svg viewBox="-15 0 130 140"><path class="la" d="M38 108V130H28" stroke="#6b3514" stroke-width="7" fill="none" stroke-linecap="round"/><path class="lb" d="M62 108V130H72" stroke="#6b3514" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M20 78L0 96" stroke="#6b3514" stroke-width="7" stroke-linecap="round"/><path class="hand" d="M80 76L106 48" stroke="#6b3514" stroke-width="7" stroke-linecap="round"/><ellipse cx="50" cy="66" rx="34" ry="48" fill="#8a4a20"/><path d="M30 36q-9 28 2 56M71 40q7 25-3 50" stroke="#6b3514" stroke-width="3" fill="none"/><path d="M50 20q4-16 18-14q-4 14-18 14" fill="#5cb85c"/><g class="eye"><circle cx="38" cy="60" r="7" fill="#fff"/><circle cx="62" cy="60" r="7" fill="#fff"/><circle cx="39" cy="61" r="3.5" fill="#222"/><circle cx="63" cy="61" r="3.5" fill="#222"/></g><path d="M38 74Q50 92 62 74Z" fill="#7a1f2b"/></svg></div></div></div></div>
 <div class="modal" id="upd" style="z-index:55"><div class="mb" style="text-align:center"><div style="font-size:44px">⬆️</div><h2 style="margin:6px 0;font-size:20px">تحديث جديد</h2><p id="updm" style="line-height:1.9;white-space:pre-wrap;margin:0 0 4px"></p><div class="row2"><button class="pb" id="updgo" type="button">تحديث الآن</button><button class="sb" id="updlater" type="button">لاحقاً</button></div></div></div>
 <div class="gate" id="gate"><div class="gk">
   <svg width="64" height="64" viewBox="0 0 24 24"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><path fill="url(#g2)" d="M12 2 4 5.5v5.6c0 4.6 3.2 8.9 8 10.4 4.8-1.5 8-5.8 8-10.4V5.5z"/><path fill="#0b0614" d="m10.6 14.6-2.4-2.4 1.1-1.1 1.3 1.3 3.7-3.7 1.1 1.1z"/></svg>
@@ -479,7 +495,7 @@ $("gcancel").onclick=function(){$("gate").className="gate"};
 $("addc").onclick=function(){$("gcode").value="";gateShow("",true)};
 actCheck();setTimeout(actCheck,0);setInterval(actCheck,10000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)actCheck()});
-var APP_VERSION=(window.Android&&Android.version&&Android.version())||4,SURL="",updDismissed=false,updUrl="";
+var APP_VERSION=(window.Android&&Android.version&&Android.version())||6,SURL="",updDismissed=false,updUrl="";
 try{SURL=(window.Android&&Android.getStatusUrl)?Android.getStatusUrl():""}catch(e){}
 if(!SURL&&window.APP_CFG&&window.APP_CFG.STATUS_URL)SURL=window.APP_CFG.STATUS_URL;
 function sget(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}}
@@ -504,11 +520,20 @@ function syncServers(list){
 }
 function lantern(x){
   var box=$("lan");
-  if(!x||!x.on){box.className="";return}
+  function close(){clearInterval(box.ty);clearTimeout(box.tm);box.className=""}
+  if(!x||!x.on){close();return}
   try{if(localStorage.getItem("lan_seen")===String(x.id))return;localStorage.setItem("lan_seen",String(x.id))}catch(e){}
-  $("lan-t").textContent=x.text||"رمضان كريم";box.className="on";
-  clearTimeout(box.tm);box.tm=setTimeout(function(){box.className=""},15000);
-  box.onclick=function(){box.className=""};
+  close();
+  var t=$("lan-t"),c=Array.from("هلاو! 👋\n"+(x.text||"رمضان كريم")),n=0;
+  t.textContent="";box.className="on walk";void box.offsetWidth;box.className="on walk enter";
+  box.tm=setTimeout(function(){
+    box.className="on enter write";
+    box.ty=setInterval(function(){
+      if(n<c.length){t.textContent=c.slice(0,++n).join("");$("lan-box").scrollTop=1e4;return}
+      clearInterval(box.ty);box.className="on enter write";
+      box.tm=setTimeout(function(){box.className="on walk out";box.tm=setTimeout(close,4200)},9000);
+    },110);
+  },4100);
 }
 function applyStatus(s){
   if(!s)return;
