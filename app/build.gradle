@@ -17,6 +17,20 @@ android {
         }
     }
 
+    // one fixed key for every build, so updates install over the old version
+    signingConfigs {
+        fixed {
+            storeFile file('release.jks')
+            storePassword '12223e136ce8e12fc977482469809636'
+            keyAlias 'vpn'
+            keyPassword '12223e136ce8e12fc977482469809636'
+        }
+    }
+    buildTypes {
+        debug { signingConfig signingConfigs.fixed }
+        release { signingConfig signingConfigs.fixed }
+    }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
