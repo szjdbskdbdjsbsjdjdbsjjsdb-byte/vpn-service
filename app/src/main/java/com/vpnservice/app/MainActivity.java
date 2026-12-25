@@ -130,6 +130,15 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public String deviceId() { return Report.deviceId(MainActivity.this); }
+
+        @JavascriptInterface
+        public void setReport(String api, String code, String server) {
+            getSharedPreferences("report", 0).edit().putString("api", api)
+                    .putString("code", code).putString("server", server).apply();
+        }
+
+        @JavascriptInterface
         public void disconnect() {
             startService(new Intent(MainActivity.this, VpnSvc.class).setAction("stop"));
         }

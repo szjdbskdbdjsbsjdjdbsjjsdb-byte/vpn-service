@@ -41,6 +41,7 @@ public class VpnSvc extends VpnService {
         long dr = Math.max(0, r - lastRx), dt = Math.max(0, t - lastTx);
         lastRx = r; lastTx = t;
         sRx += dr; sTx += dt;
+        Report.add(dr + dt);
         SharedPreferences up = getSharedPreferences("usage", 0);
         up.edit().putLong("rx", up.getLong("rx", 0) + dr).putLong("tx", up.getLong("tx", 0) + dt).apply();
     }
@@ -59,6 +60,7 @@ public class VpnSvc extends VpnService {
         lastTx = TrafficStats.getUidTxBytes(myUid);
         usageOk = lastRx >= 0 && lastTx >= 0;
         sRx = 0; sTx = 0; metering = true;
+        Report.begin(this);
         meter = new Thread(new Runnable() {
             @Override public void run() {
                 int tick = 0;
@@ -73,6 +75,7 @@ public class VpnSvc extends VpnService {
                             break;
                         }
                     }
+                    if (tick % 200 == 0) Report.send(VpnSvc.this, false);
                     if (!actValid()) {
                         emit("error", "انتهى الاشتراك");
                         stopAll();
@@ -85,7 +88,7 @@ public class VpnSvc extends VpnService {
     }
 
     private void stopMeter() {
-        if (metering) sample();
+        if (metering) { sample(); Report.send(this, true); }
         metering = false;
         if (meter != null) { meter.interrupt(); meter = null; }
     }

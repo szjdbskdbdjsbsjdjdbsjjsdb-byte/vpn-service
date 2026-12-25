@@ -170,7 +170,7 @@ html.lock,html.lock body{overflow:hidden;height:100%;min-height:0;overscroll-beh
 
   <section class="view" id="v-set">
     <div class="card"><h2>⚙️ الضبط</h2>
-      <div class="set"><span>الاشتراك: <b id="subt">—</b></span><button id="addc" type="button">إضافة كود</button></div>
+      <div class="set" style="display:none"><span>الاشتراك: <b id="subt">دخول مباشر</b></span><button id="addc" type="button">إضافة كود</button></div>
       <div class="set"><span>ترتيب السيرفرات</span><button id="srt2" type="button">الأسرع</button></div>
       <div class="set"><span>فحص كل السيرفرات</span><button id="tst" type="button">⚡ فحص</button></div>
     </div>
@@ -225,7 +225,7 @@ html.lock,html.lock body{overflow:hidden;height:100%;min-height:0;overscroll-beh
 </style>
 <div id="lan"><div id="lan-box"><span id="lan-t"></span></div><div class="row"><div class="ch"><div class="mv"><svg viewBox="-15 0 130 140"><path class="la" d="M38 108V130H28" stroke="#e0a81f" stroke-width="7" fill="none" stroke-linecap="round"/><path class="lb" d="M62 108V130H72" stroke="#e0a81f" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M20 78L0 96" stroke="#e0a81f" stroke-width="7" stroke-linecap="round"/><path class="hand" d="M80 76L106 48" stroke="#e0a81f" stroke-width="7" stroke-linecap="round"/><path d="M62 8C20 10 6 50 14 78C24 112 66 122 92 98C62 104 46 82 72 52C88 34 84 14 62 8Z" fill="#ffd54a"/><g class="eye"><circle cx="38" cy="52" r="7" fill="#fff"/><circle cx="58" cy="52" r="7" fill="#fff"/><circle cx="39" cy="53" r="3.5" fill="#222"/><circle cx="59" cy="53" r="3.5" fill="#222"/></g><path d="M38 66Q50 84 62 66Z" fill="#7a1f2b"/></svg></div></div><div class="ch"><div class="mv"><svg viewBox="-15 0 130 140"><path class="la" d="M38 108V130H28" stroke="#d8e8f0" stroke-width="7" fill="none" stroke-linecap="round"/><path class="lb" d="M62 108V130H72" stroke="#d8e8f0" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M20 78L0 96" stroke="#d8e8f0" stroke-width="7" stroke-linecap="round"/><path class="hand" d="M80 76L106 48" stroke="#d8e8f0" stroke-width="7" stroke-linecap="round"/><path d="M22 26H78C78 50 64 56 66 70C68 84 80 90 74 112H26C20 90 32 84 34 70C36 56 22 50 22 26Z" fill="#dff4ff" opacity=".35" stroke="#fff" stroke-width="3"/><path d="M26 40H74C70 54 64 58 66 70C68 84 77 92 72 108H28C23 92 32 84 34 70C36 58 30 54 26 40Z" fill="#c2561a"/><path class="st" d="M40 20q-7-9 0-17M60 20q-7-9 0-17" stroke="#fff" stroke-width="3" fill="none"/><g class="eye"><circle cx="38" cy="66" r="7" fill="#fff"/><circle cx="62" cy="66" r="7" fill="#fff"/><circle cx="39" cy="67" r="3.5" fill="#222"/><circle cx="63" cy="67" r="3.5" fill="#222"/></g><path d="M38 80Q50 98 62 80Z" fill="#7a1f2b"/><g class="hand"><path d="M100 56L122 28" stroke="#ffb52e" stroke-width="9"/><path d="M100 56l-4 12 11-6z" fill="#333"/></g></svg></div></div><div class="ch"><div class="mv"><svg viewBox="-15 0 130 140"><path class="la" d="M38 108V130H28" stroke="#6b3514" stroke-width="7" fill="none" stroke-linecap="round"/><path class="lb" d="M62 108V130H72" stroke="#6b3514" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M20 78L0 96" stroke="#6b3514" stroke-width="7" stroke-linecap="round"/><path class="hand" d="M80 76L106 48" stroke="#6b3514" stroke-width="7" stroke-linecap="round"/><ellipse cx="50" cy="66" rx="34" ry="48" fill="#8a4a20"/><path d="M30 36q-9 28 2 56M71 40q7 25-3 50" stroke="#6b3514" stroke-width="3" fill="none"/><path d="M50 20q4-16 18-14q-4 14-18 14" fill="#5cb85c"/><g class="eye"><circle cx="38" cy="60" r="7" fill="#fff"/><circle cx="62" cy="60" r="7" fill="#fff"/><circle cx="39" cy="61" r="3.5" fill="#222"/><circle cx="63" cy="61" r="3.5" fill="#222"/></g><path d="M38 74Q50 92 62 74Z" fill="#7a1f2b"/></svg></div></div></div></div>
 <div class="modal" id="upd" style="z-index:55"><div class="mb" style="text-align:center"><div style="font-size:44px">⬆️</div><h2 style="margin:6px 0;font-size:20px">تحديث جديد</h2><p id="updm" style="line-height:1.9;white-space:pre-wrap;margin:0 0 4px"></p><p id="upds" style="color:#ff9a9a;margin:6px 0"></p><div class="row2"><button class="pb" id="updgo" type="button">تحديث الآن</button><button class="sb" id="updlater" type="button">لاحقاً</button></div></div></div>
-<div class="gate" id="gate"><div class="gk">
+<div class="gate" id="gate" style="display:none"><div class="gk">
   <svg width="64" height="64" viewBox="0 0 24 24"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><path fill="url(#g2)" d="M12 2 4 5.5v5.6c0 4.6 3.2 8.9 8 10.4 4.8-1.5 8-5.8 8-10.4V5.5z"/><path fill="#0b0614" d="m10.6 14.6-2.4-2.4 1.1-1.1 1.3 1.3 3.7-3.7 1.1 1.1z"/></svg>
   <h2 style="margin:10px 0 4px;font-size:24px">تفعيل الاشتراك</h2><p class="mut" style="margin:0">اكتب كود التفعيل للمتابعة</p>
   <input id="gcode" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
@@ -388,7 +388,7 @@ $("cb").onclick=function(){
   if(state==="on"){if(window.Android)Android.disconnect();else setState("off");return}
   var c=cur();if(!c){toast("أضف سيرفر واختاره أول","e");return}
   setState("wait");
-  if(window.Android)Android.connect(c.link);else setTimeout(function(){setState("on")},1400);
+  if(window.Android){report(c.link);Android.connect(c.link)}else setTimeout(function(){setState("on")},1400);
 };
 $("list").onclick=function(e){
   var card=e.target.closest(".sv");if(!card)return;
@@ -474,35 +474,51 @@ function leftTxt(ms){
 }
 function gateShow(msg,cancel){$("gerr").textContent=msg||"";$("gcancel").style.display=cancel?"block":"none";$("gate").className="gate on"}
 function actCheck(){
-  var a=getAct(),n=nowEff();
-  if(!a||n>=a.exp){
-    var was=!!a;if(a)setAct(null);
-    if(state!=="off"){if(window.Android)Android.disconnect();state="off";render()}
-    $("subt").textContent="غير مفعّل";
-    if($("gate").className.indexOf("on")<0)gateShow(was?"انتهى اشتراكك، أدخل كود جديد":"",false);
-    return false;
-  }
-  if(a.ls!==n){a.ls=n;setAct(a)}
-  $("subt").textContent=leftTxt(a.exp-n);return true;
+  // Direct access build: activation codes and subscription expiry are disabled.
+  $("gate").className="gate";
+  $("subt").textContent="دخول مباشر";
+  return true;
 }
 function gerr(t){$("gerr").textContent=t}
 $("gcode").oninput=function(){this.value=CL.fmt(CL.clean(this.value).replace(/[^A-Z2-9]/g,"").slice(0,16));gerr("")};
+function api(){try{return localStorage.getItem("api")||""}catch(e){return""}}
+function dev(){
+  if(window.Android&&Android.deviceId){var d=Android.deviceId();if(d)return d}
+  var x=localStorage.getItem("dev");if(!x){x="w"+Math.random().toString(36).slice(2,12);localStorage.setItem("dev",x)}return x;
+}
+function sid(l){var u=unescape(encodeURIComponent(base(l))),a=[],i;for(i=0;i<u.length;i++)a.push(u.charCodeAt(i));return CL.sha256(a).slice(0,8).map(function(x){return(256+x).toString(16).slice(1)}).join("")}
+function call(path,body){return fetch(api()+path,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json()})}
+function report(l){var a=getAct();if(window.Android&&Android.setReport)Android.setReport(api(),a&&a.code||"",sid(l))}
 $("gbtn").onclick=function(){
-  var p=CL.parse($("gcode").value);
-  if(!p.ok){gerr(p.reason==="format"?"الكود غير مكتمل أو فيه رموز غلط":"الكود غير صحيح");return}
-  var u=usedMap();if(u[p.key]){gerr("هذا الكود مستخدم على هذا الجهاز من قبل");return}
-  var n=nowEff();if(n>=p.byMs){gerr("انتهت مهلة تفعيل هذا الكود");return}
-  var a=getAct(),base=(a&&a.exp>n)?a.exp:n;
-  u[p.key]=1;try{localStorage.setItem(USED_KEY,JSON.stringify(u))}catch(e){}
-  setAct({exp:base+p.minutes*60000,ls:n,at:n});
-  $("gcode").value="";$("gate").className="gate";actCheck();toast("تم التفعيل ✓ المتبقي: "+$("subt").textContent,"o");
+  var code=CL.clean($("gcode").value),b=this;
+  if(code.length!==16){gerr("الكود غير مكتمل");return}
+  if(!api()){gerr("تأكد من الإنترنت وافتح التطبيق من جديد");return}
+  b.disabled=true;gerr("جاري التحقق...");
+  call("/activate",{code:code,device:dev()}).then(function(r){
+    b.disabled=false;
+    if(!r.ok){gerr(r.error||"تعذر التفعيل");return}
+    var n=Date.now(),a=getAct(),old=(a&&!a.code&&a.exp>n)?a.exp-n:0;
+    setAct({exp:n+(r.exp-r.now)+old,ls:n,at:n,code:code});
+    $("gcode").value="";gerr("");$("gate").className="gate";actCheck();toast("تم التفعيل ✓ المتبقي: "+$("subt").textContent,"o");
+  }).catch(function(){b.disabled=false;gerr("تعذر الاتصال بالسيرفر، حاول مرة ثانية")});
 };
+var lastKey="",lastBeat=0;
+function beat(){
+  if(!api())return;
+  var a=getAct(),c=cur(),code=a&&a.code||"",srv=state==="on"&&c?sid(c.link):"",key=code+"|"+srv;
+  if(key===lastKey&&Date.now()-lastBeat<3e5)return;
+  lastKey=key;lastBeat=Date.now();
+  call("/beat",{device:dev(),code:code,server:srv,bytes:0}).then(function(r){
+    var x=getAct();if(r.revoked&&x&&x.code===code){setAct(null);actCheck()}
+  }).catch(function(){lastKey=""});
+}
+setInterval(beat,10000);setTimeout(beat,2500);
 $("gcode").onkeydown=function(e){if(e.key==="Enter")$("gbtn").onclick()};
 $("gcancel").onclick=function(){$("gate").className="gate"};
 $("addc").onclick=function(){$("gcode").value="";gateShow("",true)};
 actCheck();setTimeout(actCheck,0);setInterval(actCheck,10000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)actCheck()});
-var APP_VERSION=(window.Android&&Android.version&&Android.version())||10,SURL="",updDismissed=false,updUrl="",updState=0;
+var APP_VERSION=(window.Android&&Android.version&&Android.version())||11,SURL="",updDismissed=false,updUrl="",updState=0;
 try{SURL=(window.Android&&Android.getStatusUrl)?Android.getStatusUrl():""}catch(e){}
 if(!SURL&&window.APP_CFG&&window.APP_CFG.STATUS_URL)SURL=window.APP_CFG.STATUS_URL;
 function sget(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}}
@@ -545,6 +561,7 @@ function lantern(x){
 function applyStatus(s){
   if(!s)return;
   syncServers(s.servers);
+  if(/^https:\/\//.test(s.api||""))try{localStorage.setItem("api",s.api)}catch(e){}
   lantern(s.lantern);
   var m=s.maintenance;
   if(m&&m.on){
