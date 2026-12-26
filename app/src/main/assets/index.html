@@ -162,8 +162,10 @@ html.lock,html.lock body{overflow:hidden;height:100%;min-height:0;overscroll-beh
 
   <section class="view" id="v-dev">
     <div class="card center"><h2>🎧 الدعم الفني</h2>
-      <p class="mut">للمساعدة أو الاستفسار تواصل معي على انستغرام</p>
+      <p class="mut">للمساعدة أو الاستفسار تواصل معي</p>
       <a class="ig" href="https://www.instagram.com/al_crbc1/" target="_blank" rel="noopener noreferrer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg><span>@al_crbc1</span></a>
+      <a class="ig" style="background:#229ED9;margin-top:10px" href="https://t.me/wix_0" target="_blank" rel="noopener noreferrer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4 3 11l6 2.5L18 7l-7 8.5V20l3-3.5 4 3z"/></svg><span dir="ltr">@wix_0</span></a>
+      <a class="ig" style="background:#1faa53;margin-top:10px" href="https://wa.me/xix_xix" target="_blank" rel="noopener noreferrer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3z"/><path d="M9 9c0 3 3 6 6 6"/></svg><span dir="ltr">@xix_xix</span></a>
       <div class="dev fx"><span>المبرمج صالح</span></div>
     </div>
   </section>
@@ -518,7 +520,7 @@ $("gcancel").onclick=function(){$("gate").className="gate"};
 $("addc").onclick=function(){$("gcode").value="";gateShow("",true)};
 actCheck();setTimeout(actCheck,0);setInterval(actCheck,10000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)actCheck()});
-var APP_VERSION=(window.Android&&Android.version&&Android.version())||11,SURL="",updDismissed=false,updUrl="",updState=0;
+var APP_VERSION=(window.Android&&Android.version&&Android.version())||12,SURL="",updDismissed=false,updUrl="",updState=0;
 try{SURL=(window.Android&&Android.getStatusUrl)?Android.getStatusUrl():""}catch(e){}
 if(!SURL&&window.APP_CFG&&window.APP_CFG.STATUS_URL)SURL=window.APP_CFG.STATUS_URL;
 function sget(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}}
