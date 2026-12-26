@@ -46,12 +46,9 @@ public class VpnSvc extends VpnService {
         up.edit().putLong("rx", up.getLong("rx", 0) + dr).putLong("tx", up.getLong("tx", 0) + dt).apply();
     }
 
+    // نسخة الدخول المباشر: ماكو أكواد ولا انتهاء اشتراك
     private boolean actValid() {
-        SharedPreferences p = getSharedPreferences("act", 0);
-        long exp = p.getLong("exp", 0), ls = p.getLong("ls", 0);
-        long now = Math.max(System.currentTimeMillis(), ls);
-        if (now > ls + 60000) p.edit().putLong("ls", now).apply();
-        return exp > now;
+        return true;
     }
 
     private void startMeter() {
