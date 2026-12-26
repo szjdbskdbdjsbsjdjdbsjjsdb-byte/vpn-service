@@ -3,8 +3,6 @@ package com.vpnservice.app;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.net.Inet4Address;
-import java.net.InetAddress;
 import java.net.URLDecoder;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -25,39 +23,21 @@ public class ConfigBuilder {
                         .put("destOverride", new JSONArray(Arrays.asList("http", "tls", "quic"))));
     }
 
-    private static JSONObject child(JSONObject o, String k) throws Exception {
-        JSONObject c = o.optJSONObject(k);
-        if (c == null) { c = new JSONObject(); o.put(k, c); }
-        return c;
+    // Normalize common HTML-escaped characters that can be introduced by admin panels.
+    private static String normalizeRawJson(String text) {
+        return text.trim()
+                .replace("&#91;", "[")
+                .replace("&#93;", "]")
+                .replace("&#95;", "_")
+                .replace("&quot;", "\"")
+                .replace("&#34;", "\"")
+                .replace("\\_", "_");
     }
 
-    // resolve a server domain to an IP, keeping the domain for TLS / Host
-    private static void resolve(JSONObject server, JSONObject out) throws Exception {
-        String host = server.optString("address", "");
-        if (host.isEmpty() || host.contains(":") || host.matches("[0-9.]+")) return;
-        InetAddress[] all = InetAddress.getAllByName(host);
-        InetAddress pick = all[0];
-        for (InetAddress a : all) {
-            if (a instanceof Inet4Address) { pick = a; break; }
-        }
-        server.put("address", pick.getHostAddress());
-        JSONObject ss = out.optJSONObject("streamSettings");
-        if (ss == null) return;
-        if ("tls".equals(ss.optString("security"))) {
-            JSONObject t = child(ss, "tlsSettings");
-            if (t.optString("serverName", "").isEmpty()) t.put("serverName", host);
-        }
-        String net = ss.optString("network");
-        if (net.equals("ws") || net.equals("httpupgrade") || net.equals("xhttp")) {
-            JSONObject w = child(ss, net + "Settings");
-            JSONObject h = w.optJSONObject("headers");
-            if (w.optString("host", "").isEmpty() && (h == null || h.optString("Host", "").isEmpty())) w.put("host", host);
-        }
-    }
-
-    // raw Xray/V2Ray JSON: keep its outbounds and routing, use our own TUN inbound
+    // Preserve hostnames in raw configs. Pre-resolving here causes startup to fail
+    // on temporary/device DNS errors before the Xray core can resolve the host.
     private static String raw(String text) throws Exception {
-        JSONObject c = new JSONObject(text);
+        JSONObject c = new JSONObject(normalizeRawJson(text));
         JSONArray obs = c.optJSONArray("outbounds");
         if (obs == null || obs.length() == 0) throw new Exception("كود JSON غير صحيح");
         JSONArray keep = new JSONArray();
@@ -66,12 +46,6 @@ public class ConfigBuilder {
             JSONObject o = obs.getJSONObject(i);
             if ("dns".equals(o.optString("protocol"))) { dnsTags.add(o.optString("tag")); continue; }
             keep.put(o);
-            JSONObject st = o.optJSONObject("settings");
-            if (st == null) continue;
-            JSONArray list = st.optJSONArray("vnext");
-            if (list == null) list = st.optJSONArray("servers");
-            if (list == null) resolve(st, o);
-            else for (int j = 0; j < list.length(); j++) resolve(list.getJSONObject(j), o);
         }
         JSONObject routing = c.optJSONObject("routing");
         JSONArray rules = routing == null ? null : routing.optJSONArray("rules");
