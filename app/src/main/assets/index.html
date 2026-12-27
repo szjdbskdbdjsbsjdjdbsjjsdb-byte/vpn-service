@@ -520,7 +520,13 @@ $("gcancel").onclick=function(){$("gate").className="gate"};
 $("addc").onclick=function(){$("gcode").value="";gateShow("",true)};
 actCheck();setTimeout(actCheck,0);setInterval(actCheck,10000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)actCheck()});
-var APP_VERSION=(window.Android&&Android.version&&Android.version())||17,SURL="",updDismissed=false,updUrl="",updState=0;
+var APP_VERSION=(window.Android&&Android.version&&Android.version())||20,SURL="",updDismissed=false,updUrl="",updState=0;
+// التحديث مرة وحدة: إذا المستخدم ضغط تحديث وبعدها ارتفع رقم التطبيق، نعتبره منتهي
+var updNow="";
+function updKey(u){return u.version+"|"+u.url}
+function updGet(k){try{return localStorage.getItem(k)||""}catch(e){return""}}
+function updSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+(function(){var t=null;try{t=JSON.parse(updGet("upd_try")||"null")}catch(e){}if(t&&APP_VERSION>t.from){updSet("upd_done",t.k);updSet("upd_try","")}})();
 try{SURL=(window.Android&&Android.getStatusUrl)?Android.getStatusUrl():""}catch(e){}
 if(!SURL&&window.APP_CFG&&window.APP_CFG.STATUS_URL)SURL=window.APP_CFG.STATUS_URL;
 function sget(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}}
@@ -575,6 +581,8 @@ function applyStatus(s){
     $("ntt").textContent=n.title||"📢 إشعار";$("ntm").textContent=n.msg||"";$("ntc").className="modal on";sset("notice_seen",n.id);
   }
   var u=s.update;
+  if(u&&updKey(u)===updGet("upd_done"))u=null; // هذا التحديث انثبت من قبل، لا تعرضه مرة ثانية
+  if(u)updNow=updKey(u);
   if(u&&u.url&&u.version>APP_VERSION&&(u.force||!updDismissed)){
     if(updUrl!==u.url&&updState!==1){updState=0;$("updgo").textContent="تحديث الآن";$("upds").textContent=""}
     updUrl=u.url;$("updm").textContent=u.msg||"يتوفر إصدار جديد من التطبيق";
@@ -593,6 +601,7 @@ $("ntok").onclick=function(){$("ntc").className="modal"};
 $("updlater").onclick=function(){updDismissed=true;$("upd").className="modal"};
 $("updgo").onclick=function(){
   if(!updUrl)return;
+  updSet("upd_try",JSON.stringify({k:updNow,from:APP_VERSION}));
   if(!(window.Android&&Android.downloadUpdate)){window.location.href=updUrl;return}
   if(updState===2){Android.installUpdate();return}
   if(updState===0){updState=1;$("upds").textContent="";$("updgo").textContent="جاري التنزيل...";Android.downloadUpdate(updUrl)}
@@ -619,6 +628,7 @@ window.onUpd=function(st,v){
   var b=$("updgo");
   if(st==="p"){if(+v>=0)b.textContent="جاري التنزيل "+v+"%"}
   else if(st==="ok"){updState=2;b.textContent="تثبيت"}
+  else if(String(v).indexOf("مو أحدث من المنصب")>=0){updState=0;updSet("upd_done",updNow);$("upd").className="modal";return}
   else{updState=0;b.textContent="إعادة المحاولة";$("upds").textContent=v}
 };
 (function(){
