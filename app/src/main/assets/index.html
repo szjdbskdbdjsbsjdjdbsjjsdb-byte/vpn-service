@@ -144,6 +144,7 @@ html.lock,html.lock body{overflow:hidden;height:100%;min-height:0;overscroll-beh
   </div>
 
   <section class="view on" id="v-home">
+    <div id="cust"></div>
     <div class="hero"><button class="cb" id="cb" type="button"><span class="in">
       <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5.5v5.6c0 4.6 3.2 8.9 8 10.4 4.8-1.5 8-5.8 8-10.4V5.5z"/><circle cx="12" cy="11" r="2"/><path d="M12 13v3"/></svg>
       <span id="cl">اتصال</span></span></button></div>
@@ -560,7 +561,7 @@ $("gcancel").onclick=function(){$("gate").className="gate"};
 $("addc").onclick=function(){$("gcode").value="";gateShow("",true)};
 actCheck();setTimeout(actCheck,0);setInterval(actCheck,10000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)actCheck()});
-var APP_VERSION=(window.Android&&Android.version&&Android.version())||23,SURL="",updDismissed=false,updUrl="",updState=0;
+var APP_VERSION=(window.Android&&Android.version&&Android.version())||24,SURL="",updDismissed=false,updUrl="",updState=0;
 // التحديث مرة وحدة: إذا المستخدم ضغط تحديث وبعدها ارتفع رقم التطبيق، نعتبره منتهي
 var updNow="";
 function updKey(u){return u.version+"|"+u.url}
@@ -606,8 +607,26 @@ function lantern(x){
     },110);
   },4100);
 }
+var custSig="";
+function custom(l){ // بطاقات من الأدمن: عرض فقط، السكربت ممنوع حتى ما توصل لجسر Android
+  l=l||[];var h=JSON.stringify(l);if(h===custSig)return;custSig=h;
+  var box=document.getElementById("cust");box.innerHTML="";
+  l.forEach(function(x){var f=document.createElement("iframe");f.setAttribute("sandbox","");f.title=x.title||"";
+    f.style.cssText="width:100%;border:0;border-radius:16px;margin:8px 0;height:"+(Math.min(Math.max(x.h|0,60),600)||180)+"px";
+    f.srcdoc='<meta charset="utf-8"><body dir="rtl" style="margin:0;font-family:sans-serif;color:#fff">'+x.html;box.appendChild(f)});
+}
+var orig=[];
+function remote(x){ // تعديلات الأدمن على الشكل والنصوص
+  x=x||{};var st=document.getElementById("rcss");
+  if(!st){st=document.createElement("style");st.id="rcss";document.head.appendChild(st)}
+  st.textContent=String(x.css||"").replace(/url\s*\(|@import/gi,"");
+  orig.forEach(function(o){o[0].textContent=o[1]});orig=[];
+  (x.texts||[]).forEach(function(t){try{var e=document.querySelector(t.sel);if(e&&!e.children.length){orig.push([e,e.textContent]);e.textContent=t.text}}catch(err){}});
+}
 function applyStatus(s){
   if(!s)return;
+  remote(s.app);
+  custom(s.custom);
   syncServers(s.servers);
   if(/^https:\/\//.test(s.api||""))try{localStorage.setItem("api",s.api)}catch(e){}
   lantern(s.lantern);
