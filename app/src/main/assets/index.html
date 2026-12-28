@@ -249,6 +249,22 @@ html.lock,html.lock body{overflow:hidden;height:100%;min-height:0;overscroll-beh
 @keyframes blink{0%,92%,100%{transform:none}95%{transform:scaleY(.1)}}
 @keyframes steam{to{transform:translateY(-6px);opacity:.3}}
 </style>
+<style>
+/* نيون */
+html,body{overflow-x:hidden}
+.app{overflow:clip}
+.hero{position:relative;margin:34px 0 30px}
+.hero::before,.hero::after{content:"";position:absolute;left:50%;top:50%;width:min(400px,100vw);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none}
+.hero::before{background:repeating-conic-gradient(from 0deg,transparent 0 5deg,rgba(150,90,255,.55) 6deg,transparent 8deg 11deg,rgba(80,140,255,.4) 12deg,transparent 14deg 19deg);-webkit-mask-image:radial-gradient(circle,#000 30%,transparent 68%);mask-image:radial-gradient(circle,#000 30%,transparent 68%);animation:hspin 60s linear infinite}@keyframes hspin{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+.hero::after{background:radial-gradient(circle,rgba(190,90,255,.7) 26%,rgba(90,60,255,.28) 44%,transparent 68%)}
+.cb{position:relative;z-index:1;width:248px;height:248px;background:linear-gradient(135deg,#38e1ff,#8f6bff 50%,#e45cff);box-shadow:0 0 0 2px rgba(255,255,255,.55),0 0 24px #7a5cff,0 0 60px rgba(196,80,255,.75)}
+.in{box-shadow:inset 0 0 26px rgba(255,255,255,.45)}
+.cb.on{box-shadow:0 0 0 2px rgba(255,255,255,.55),0 0 24px #22e07a,0 0 60px rgba(34,224,122,.7)}
+.stat,.tsg,.nav{border:1.5px solid #c06cff;box-shadow:0 0 10px #9a4dff,0 0 26px rgba(154,77,255,.45),inset 0 0 18px rgba(154,77,255,.35)}
+.use{border:1.5px solid #3db8ff;box-shadow:0 0 10px #1f8fff,0 0 26px rgba(31,143,255,.45),inset 0 0 40px rgba(31,143,255,.35);background:rgba(10,24,70,.82)}
+.usub div{border-color:#3db8ff;box-shadow:0 0 8px rgba(61,184,255,.55),inset 0 0 10px rgba(61,184,255,.25)}
+.stat .c+.c{border-right-color:rgba(192,108,255,.55)}
+</style>
 <div id="lan"><div id="lan-box"><span id="lan-t"></span></div><div class="row"><div class="ch"><div class="mv"><svg viewBox="-15 0 130 140"><path class="la" d="M38 108V130H28" stroke="#e0a81f" stroke-width="7" fill="none" stroke-linecap="round"/><path class="lb" d="M62 108V130H72" stroke="#e0a81f" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M20 78L0 96" stroke="#e0a81f" stroke-width="7" stroke-linecap="round"/><path class="hand" d="M80 76L106 48" stroke="#e0a81f" stroke-width="7" stroke-linecap="round"/><path d="M62 8C20 10 6 50 14 78C24 112 66 122 92 98C62 104 46 82 72 52C88 34 84 14 62 8Z" fill="#ffd54a"/><g class="eye"><circle cx="38" cy="52" r="7" fill="#fff"/><circle cx="58" cy="52" r="7" fill="#fff"/><circle cx="39" cy="53" r="3.5" fill="#222"/><circle cx="59" cy="53" r="3.5" fill="#222"/></g><path d="M38 66Q50 84 62 66Z" fill="#7a1f2b"/></svg></div></div><div class="ch"><div class="mv"><svg viewBox="-15 0 130 140"><path class="la" d="M38 108V130H28" stroke="#d8e8f0" stroke-width="7" fill="none" stroke-linecap="round"/><path class="lb" d="M62 108V130H72" stroke="#d8e8f0" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M20 78L0 96" stroke="#d8e8f0" stroke-width="7" stroke-linecap="round"/><path class="hand" d="M80 76L106 48" stroke="#d8e8f0" stroke-width="7" stroke-linecap="round"/><path d="M22 26H78C78 50 64 56 66 70C68 84 80 90 74 112H26C20 90 32 84 34 70C36 56 22 50 22 26Z" fill="#dff4ff" opacity=".35" stroke="#fff" stroke-width="3"/><path d="M26 40H74C70 54 64 58 66 70C68 84 77 92 72 108H28C23 92 32 84 34 70C36 58 30 54 26 40Z" fill="#c2561a"/><path class="st" d="M40 20q-7-9 0-17M60 20q-7-9 0-17" stroke="#fff" stroke-width="3" fill="none"/><g class="eye"><circle cx="38" cy="66" r="7" fill="#fff"/><circle cx="62" cy="66" r="7" fill="#fff"/><circle cx="39" cy="67" r="3.5" fill="#222"/><circle cx="63" cy="67" r="3.5" fill="#222"/></g><path d="M38 80Q50 98 62 80Z" fill="#7a1f2b"/><g class="hand"><path d="M100 56L122 28" stroke="#ffb52e" stroke-width="9"/><path d="M100 56l-4 12 11-6z" fill="#333"/></g></svg></div></div><div class="ch"><div class="mv"><svg viewBox="-15 0 130 140"><path class="la" d="M38 108V130H28" stroke="#6b3514" stroke-width="7" fill="none" stroke-linecap="round"/><path class="lb" d="M62 108V130H72" stroke="#6b3514" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M20 78L0 96" stroke="#6b3514" stroke-width="7" stroke-linecap="round"/><path class="hand" d="M80 76L106 48" stroke="#6b3514" stroke-width="7" stroke-linecap="round"/><ellipse cx="50" cy="66" rx="34" ry="48" fill="#8a4a20"/><path d="M30 36q-9 28 2 56M71 40q7 25-3 50" stroke="#6b3514" stroke-width="3" fill="none"/><path d="M50 20q4-16 18-14q-4 14-18 14" fill="#5cb85c"/><g class="eye"><circle cx="38" cy="60" r="7" fill="#fff"/><circle cx="62" cy="60" r="7" fill="#fff"/><circle cx="39" cy="61" r="3.5" fill="#222"/><circle cx="63" cy="61" r="3.5" fill="#222"/></g><path d="M38 74Q50 92 62 74Z" fill="#7a1f2b"/></svg></div></div></div></div>
 <div class="modal" id="upd" style="z-index:55"><div class="mb" style="text-align:center"><div style="font-size:44px">⬆️</div><h2 style="margin:6px 0;font-size:20px">تحديث جديد</h2><p id="updm" style="line-height:1.9;white-space:pre-wrap;margin:0 0 4px"></p><p id="upds" style="color:#ff9a9a;margin:6px 0"></p><div class="row2"><button class="pb" id="updgo" type="button">تحديث الآن</button><button class="sb" id="updlater" type="button">لاحقاً</button></div></div></div>
 <div class="gate" id="gate" style="display:none"><div class="gk">
@@ -544,7 +560,7 @@ $("gcancel").onclick=function(){$("gate").className="gate"};
 $("addc").onclick=function(){$("gcode").value="";gateShow("",true)};
 actCheck();setTimeout(actCheck,0);setInterval(actCheck,10000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)actCheck()});
-var APP_VERSION=(window.Android&&Android.version&&Android.version())||22,SURL="",updDismissed=false,updUrl="",updState=0;
+var APP_VERSION=(window.Android&&Android.version&&Android.version())||23,SURL="",updDismissed=false,updUrl="",updState=0;
 // التحديث مرة وحدة: إذا المستخدم ضغط تحديث وبعدها ارتفع رقم التطبيق، نعتبره منتهي
 var updNow="";
 function updKey(u){return u.version+"|"+u.url}
