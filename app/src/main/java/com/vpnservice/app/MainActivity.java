@@ -203,6 +203,71 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public String getOpts() {
+            try {
+                SharedPreferences p = Opts.get(MainActivity.this);
+                android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+                return new JSONObject().put("reconnect", p.getBoolean("reconnect", false))
+                        .put("wake", p.getBoolean("wake", false)).put("quic", p.getBoolean("quic", false))
+                        .put("exclude", p.getBoolean("exclude", false))
+                        .put("dns", p.getString("dns", "cloudflare")).put("apps", p.getString("apps", ""))
+                        .put("battery", pm.isIgnoringBatteryOptimizations(getPackageName())).toString();
+            } catch (Exception e) {
+                return "{}";
+            }
+        }
+
+        @JavascriptInterface
+        public void setOpt(String key, String value) {
+            SharedPreferences.Editor e = Opts.get(MainActivity.this).edit();
+            if (key.equals("dns") || key.equals("apps")) e.putString(key, value);
+            else if (key.equals("reconnect") || key.equals("wake") || key.equals("quic") || key.equals("exclude"))
+                e.putBoolean(key, value.equals("1"));
+            else return;
+            e.apply();
+        }
+
+        /** يطبق الإعدادات على الاتصال الشغال */
+        @JavascriptInterface
+        public void applyOpts() {
+            if (VpnSvc.running) startService(new Intent(MainActivity.this, VpnSvc.class).setAction("apply"));
+        }
+
+        @JavascriptInterface
+        public void openBattery() {
+            open(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS);
+        }
+
+        @JavascriptInterface
+        public void openVpnSettings() { open(android.provider.Settings.ACTION_VPN_SETTINGS); }
+
+        private void open(final String action) {
+            runOnUiThread(() -> {
+                try { startActivity(new Intent(action)); } catch (Exception ignored) { }
+            });
+        }
+
+        @JavascriptInterface
+        public void listApps() {
+            new Thread(() -> {
+                org.json.JSONArray out = new org.json.JSONArray();
+                try {
+                    android.content.pm.PackageManager pm = getPackageManager();
+                    Intent q = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
+                    java.util.HashSet<String> seen = new java.util.HashSet<>();
+                    for (android.content.pm.ResolveInfo r : pm.queryIntentActivities(q, 0)) {
+                        String pkg = r.activityInfo.packageName;
+                        if (pkg.equals(getPackageName()) || !seen.add(pkg)) continue;
+                        out.put(new JSONObject().put("p", pkg).put("n", r.loadLabel(pm).toString()));
+                    }
+                } catch (Exception ignored) { }
+                final String json = out.toString();
+                runOnUiThread(() -> web.evaluateJavascript("window.onApps&&window.onApps("
+                        + JSONObject.quote(json) + ")", null));
+            }).start();
+        }
+
+        @JavascriptInterface
         public String getStatusUrl() { return Cfg.STATUS_URL; }
 
         @JavascriptInterface

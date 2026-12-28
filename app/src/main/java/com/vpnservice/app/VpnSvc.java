@@ -4,7 +4,11 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
+import android.content.BroadcastReceiver;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
+import android.os.PowerManager;
 import android.content.SharedPreferences;
 import android.net.TrafficStats;
 import android.net.VpnService;
@@ -99,23 +103,40 @@ public class VpnSvc extends VpnService {
         @Override public long onEmitStatus(long code, String msg) { return 0; }
     };
 
+    private final Object lock = new Object();
+    private volatile int generation = 0; // يتغير عند القطع حتى ما يرجع التجديد يشغل الاتصال
+    private volatile String currentLink = null;
+    private PowerManager.WakeLock wake;
+    private BroadcastReceiver screen;
+    private long offAt;
+
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        if (intent != null && "stop".equals(intent.getAction())) {
+        String action = intent == null ? null : intent.getAction();
+        if ("stop".equals(action)) {
             stopAll();
             return START_NOT_STICKY;
         }
-        final String link = intent == null ? null : intent.getStringExtra("link");
-        if (link == null) {
+        if ("apply".equals(action)) {
+            if (running) restart(); else stopSelf();
+            return START_NOT_STICKY;
+        }
+        String extra = intent == null ? null : intent.getStringExtra("link");
+        // «VPN دائم التشغيل» من النظام يشغّل الخدمة بدون كود: نستخدم آخر سيرفر
+        if (extra == null && SERVICE_INTERFACE.equals(action)) extra = Opts.get(this).getString("last", null);
+        if (extra == null) {
             stopSelf();
             return START_NOT_STICKY;
         }
+        final String link = extra;
+        final int gen = ++generation;
         startFg();
         new Thread(new Runnable() {
             @Override public void run() {
                 try {
-                    begin(link);
+                    if (!begin(link, gen)) return;
                     running = true;
+                    Opts.get(VpnSvc.this).edit().putString("last", link).apply();
                     emit("on", "");
                 } catch (Throwable e) {
                     String m = e.getMessage();
@@ -127,11 +148,12 @@ public class VpnSvc extends VpnService {
         return START_NOT_STICKY;
     }
 
-    private void begin(String link) throws Exception {
+    /** يبني الاتصال، وإذا كان شغال يستبدله بدون ما يمر النت خارج الـ VPN */
+    private boolean begin(String link, int gen) throws Exception {
         if (!actValid()) throw new Exception("انتهى الاشتراك أو التطبيق غير مفعّل");
         if (StatusPoll.storedMaintenance(this)) throw new Exception("التطبيق تحت الصيانة");
-        if (ctl != null) stopCore();
         String cfg = ConfigBuilder.build(link);
+        if (Opts.get(this).getBoolean("quic", false)) cfg = Opts.blockQuic(cfg);
         SharedPreferences sp = getSharedPreferences("v", 0);
         String key = sp.getString("k", null);
         if (key == null) {
@@ -142,29 +164,101 @@ public class VpnSvc extends VpnService {
         }
         try { go.Seq.setContext(getApplicationContext()); } catch (Throwable ignored) { }
         Libv2ray.initCoreEnv(getFilesDir().getAbsolutePath(), key);
-        Builder b = new Builder().setSession("VPN service").setMtu(1500)
-                .addAddress("172.19.0.1", 30).addRoute("0.0.0.0", 0)
-                .addDnsServer("1.1.1.1").addDnsServer("8.8.8.8");
-        b.addDisallowedApplication(getPackageName());
-        ParcelFileDescriptor p = b.establish();
-        if (p == null) throw new Exception("تم رفض صلاحية VPN");
-        pfd = p;
-        CoreController c = Libv2ray.newCoreController(cb);
-        ctl = c;
-        c.startLoop(cfg, p.getFd());
-        startMeter();
+        synchronized (lock) {
+            if (gen != generation) return false;
+            Builder b = new Builder().setSession("VPN service").setMtu(1500)
+                    .addAddress("172.19.0.1", 30).addRoute("0.0.0.0", 0);
+            for (String d : Opts.dns(this)) b.addDnsServer(d);
+            b.addDisallowedApplication(getPackageName());
+            for (String app : Opts.excluded(this)) {
+                try { b.addDisallowedApplication(app); } catch (Exception ignored) { } // تطبيق انمسح
+            }
+            ParcelFileDescriptor p = b.establish();
+            if (p == null) throw new Exception("تم رفض صلاحية VPN");
+            ParcelFileDescriptor oldPfd = pfd;
+            CoreController oldCtl = ctl;
+            pfd = p;
+            try { if (oldCtl != null) oldCtl.stopLoop(); } catch (Throwable ignored) { }
+            CoreController c = Libv2ray.newCoreController(cb);
+            ctl = c;
+            c.startLoop(cfg, p.getFd());
+            try { if (oldPfd != null) oldPfd.close(); } catch (Throwable ignored) { }
+            currentLink = link;
+            holdCpu(Opts.get(this).getBoolean("wake", false));
+            watchScreen();
+            if (!metering) startMeter();
+        }
+        return true;
+    }
+
+    private void restart() {
+        final String link = currentLink;
+        final int gen = generation;
+        if (link == null) return;
+        new Thread(new Runnable() {
+            @Override public void run() {
+                try {
+                    begin(link, gen);
+                } catch (Throwable e) {
+                    // إذا ما تأسس الاتصال الجديد يبقى القديم، وإلا نقطع
+                    if (ctl == null) {
+                        emit("error", "فشل تجديد الاتصال");
+                        stopAll();
+                    }
+                }
+            }
+        }).start();
+    }
+
+    private void holdCpu(boolean on) {
+        if (on && wake == null) {
+            PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+            wake = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "vpnservice:core");
+            wake.acquire();
+        } else if (!on && wake != null) {
+            if (wake.isHeld()) wake.release();
+            wake = null;
+        }
+    }
+
+    // تجديد الاتصال بعد فتح القفل (إذا الشاشة انطفت دقيقة أو أكثر)
+    private void watchScreen() {
+        if (screen != null) return;
+        screen = new BroadcastReceiver() {
+            @Override public void onReceive(Context c, Intent i) {
+                if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) {
+                    offAt = System.currentTimeMillis();
+                } else if (running && offAt > 0 && System.currentTimeMillis() - offAt >= 60000
+                        && Opts.get(c).getBoolean("reconnect", false)) {
+                    offAt = 0;
+                    restart();
+                }
+            }
+        };
+        IntentFilter f = new IntentFilter(Intent.ACTION_SCREEN_OFF);
+        f.addAction(Intent.ACTION_USER_PRESENT);
+        registerReceiver(screen, f);
     }
 
     private void stopCore() {
         stopMeter();
+        holdCpu(false);
+        if (screen != null) {
+            try { unregisterReceiver(screen); } catch (Throwable ignored) { }
+            screen = null;
+        }
         try { if (ctl != null) ctl.stopLoop(); } catch (Throwable ignored) { }
         ctl = null;
         try { if (pfd != null) pfd.close(); } catch (Throwable ignored) { }
         pfd = null;
+        currentLink = null;
     }
 
     private void stopAll() {
-        stopCore();
+        synchronized (lock) {
+            generation++;
+            stopCore();
+        }
         running = false;
         emit("off", "");
         try { stopForeground(STOP_FOREGROUND_REMOVE); } catch (Throwable ignored) { }

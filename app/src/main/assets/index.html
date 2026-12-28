@@ -74,6 +74,18 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .empty{color:var(--mut);font-size:13px;text-align:center;padding:16px}
 textarea{width:100%;min-height:120px;border-radius:14px;border:1px solid var(--bd);background:rgba(0,0,0,.3);color:var(--tx);padding:10px;font-size:13px;direction:ltr;resize:vertical;font-family:ui-monospace,Menlo,monospace}
 .card h2{font-size:18px;margin:0 0 10px}
+.op{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 2px;cursor:pointer}
+.op+.op{border-top:1px solid var(--bd)}
+.op b{display:block;font-size:15px}.op small{display:block;color:var(--mut);font-size:12px;margin-top:3px}
+.tg{flex:none;width:46px;height:26px;border-radius:99px;background:rgba(255,255,255,.18);position:relative}
+.tg::after{content:"";position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#c9c4da;transition:right .2s}
+.op.on .tg{background:var(--pu2)}.op.on .tg::after{right:23px;background:#fff}
+.go{flex:none;font-style:normal;font-size:24px;color:var(--mut)}
+#o-dns{background:#1a0d33;color:var(--tx);border:1px solid var(--bd);border-radius:12px;padding:8px;font-size:13px;max-width:190px}
+#apps{position:fixed;inset:0;z-index:60;background:rgba(5,2,12,.92);display:none;flex-direction:column;padding:16px}
+#apps.on{display:flex}#apps-l{flex:1;overflow:auto;margin:10px 0}
+#apps-l label{display:flex;gap:10px;align-items:center;padding:11px 4px;border-bottom:1px solid var(--bd)}
+#apps-l input{width:20px;height:20px;accent-color:#7c4dff}
 .ig{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:99px;color:#fff;text-decoration:none;font-size:14px;font-weight:700;direction:ltr;background:linear-gradient(45deg,#f09433,#dc2743,#bc1888);box-shadow:0 4px 14px rgba(220,39,67,.4)}
 .mini{border:1px solid var(--bd);background:rgba(255,255,255,.1);color:var(--tx);border-radius:99px;padding:6px 16px;font-size:12px;cursor:pointer}
 .use{position:relative;overflow:hidden;text-align:center;padding:18px 14px 14px;border-color:rgba(0,200,220,.5)}
@@ -176,6 +188,18 @@ html.lock,html.lock body{overflow:hidden;height:100%;min-height:0;overscroll-beh
       <div class="set"><span>ترتيب السيرفرات</span><button id="srt2" type="button">الأسرع</button></div>
       <div class="set"><span>فحص كل السيرفرات</span><button id="tst" type="button">⚡ فحص</button></div>
     </div>
+    <div class="card"><h2>🔌 الاتصال</h2>
+<div class="op" id="o-reconnect"><div><b>تجديد الاتصال بعد القفل</b><small id="o-reconnect-d">حتى ترجع التطبيقات بسرعة من تفتح الشاشة</small></div><i class="tg"></i></div>
+<div class="op" id="o-wake"><div><b>إبقاء المعالج نشطاً</b><small id="o-wake-d">ثبات أعلى مقابل صرف بطارية أكثر</small></div><i class="tg"></i></div>
+<div class="op" id="o-quic"><div><b>منع QUIC</b><small id="o-quic-d">يفيد يوتيوب على سيرفرات TCP و WebSocket</small></div><i class="tg"></i></div>
+<div class="op" id="o-batt"><div><b>قيود البطارية</b><small id="o-batt-d"></small></div><i class="go">‹</i></div>
+<div class="op" id="o-always"><div><b>VPN دائم التشغيل</b><small id="o-always-d">من إعدادات الموبايل</small></div><i class="go">‹</i></div>
+</div>
+<div class="card"><h2>🌐 الشبكة والتطبيقات</h2>
+<div class="op"><div><b>خادم DNS</b></div><select id="o-dns"><option value="cloudflare">Cloudflare</option><option value="google">Google</option><option value="adguard">AdGuard (يحجب الإعلانات)</option><option value="quad9">Quad9 (حماية)</option></select></div>
+<div class="op" id="o-exclude"><div><b>استثناء تطبيقات من الـ VPN</b><small id="o-exclude-d">المختارة تستخدم النت العادي</small></div><i class="tg"></i></div>
+<div class="op" id="o-apps"><div><b>اختيار التطبيقات</b><small id="o-apps-d"></small></div><i class="go">‹</i></div>
+</div>
     <div class="card" style="text-align:center"><h2>⭐ قيّم التطبيق</h2>
       <div id="stars" dir="ltr" style="font-size:40px;letter-spacing:6px;color:#ffc83d;margin:8px 0"><span data-n="1">☆</span><span data-n="2">☆</span><span data-n="3">☆</span><span data-n="4">☆</span><span data-n="5">☆</span></div>
       <div class="row2"><button class="pb" id="rsend" type="button">إرسال التقييم</button></div>
@@ -520,7 +544,7 @@ $("gcancel").onclick=function(){$("gate").className="gate"};
 $("addc").onclick=function(){$("gcode").value="";gateShow("",true)};
 actCheck();setTimeout(actCheck,0);setInterval(actCheck,10000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)actCheck()});
-var APP_VERSION=(window.Android&&Android.version&&Android.version())||20,SURL="",updDismissed=false,updUrl="",updState=0;
+var APP_VERSION=(window.Android&&Android.version&&Android.version())||22,SURL="",updDismissed=false,updUrl="",updState=0;
 // التحديث مرة وحدة: إذا المستخدم ضغط تحديث وبعدها ارتفع رقم التطبيق، نعتبره منتهي
 var updNow="";
 function updKey(u){return u.version+"|"+u.url}
@@ -640,6 +664,44 @@ if(SURL){applyStatus(sget("status_v1",null));pollStatus();setInterval(pollStatus
 if(!sel&&servers[0])sel=servers[0].id;
 if(window.Android&&Android.isConnected())state="on";
 render();
+})();
+</script>
+<div id="apps"><h2 style="margin:0">اختيار التطبيقات</h2><div id="apps-l"></div><button class="pb" id="apps-ok" type="button" style="flex:none">حفظ</button></div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)},A=window.Android;
+  if(!(A&&A.getOpts))return;
+  var o={};
+  function draw(){
+    try{o=JSON.parse(A.getOpts())}catch(e){o={}}
+    ["reconnect","wake","quic","exclude"].forEach(function(k){$("o-"+k).className="op"+(o[k]?" on":"")});
+    $("o-dns").value=o.dns||"cloudflare";
+    $("o-batt-d").textContent=o.battery?"التطبيق بلا قيود ✓":"مقيّد: اضغط واختار «بلا قيود» للتطبيق";
+    var n=o.apps?o.apps.split(",").length:0;$("o-apps-d").textContent=n?n+" تطبيق مستثنى":"ما اخترت تطبيقات";
+  }
+  function set(k,v){A.setOpt(k,v);A.applyOpts();draw()}
+  ["reconnect","wake","quic","exclude"].forEach(function(k){$("o-"+k).onclick=function(){set(k,o[k]?"0":"1")}});
+  $("o-dns").onchange=function(){set("dns",this.value)};
+  $("o-batt").onclick=function(){A.openBattery()};
+  $("o-always").onclick=function(){A.openVpnSettings()};
+  $("o-apps").onclick=function(){$("apps-l").textContent="جاري التحميل...";$("apps").className="on";A.listApps()};
+  window.onApps=function(j){
+    var sel=(o.apps||"").split(","),box=$("apps-l");box.textContent="";
+    JSON.parse(j).sort(function(x,y){return x.n.localeCompare(y.n)}).forEach(function(app){
+      var l=document.createElement("label"),c=document.createElement("input"),s=document.createElement("span");
+      c.type="checkbox";c.value=app.p;c.checked=sel.indexOf(app.p)>=0;s.textContent=app.n;l.appendChild(c);l.appendChild(s);box.appendChild(l);
+    });
+  };
+  $("apps-ok").onclick=function(){
+    var all=$("apps-l").querySelectorAll("input");
+    if(all.length){
+      var l=[];Array.prototype.forEach.call(all,function(c){if(c.checked)l.push(c.value)});
+      A.setOpt("apps",l.join(","));if(l.length)A.setOpt("exclude","1");A.applyOpts();
+    }
+    $("apps").className="";draw();
+  };
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)draw()});
+  draw();
 })();
 </script>
 </body>
