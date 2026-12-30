@@ -132,6 +132,20 @@ html.lock,html.lock body{overflow:hidden;height:100%;min-height:0;overscroll-beh
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));background:#2a1560;border:1px solid var(--bd);padding:10px 18px;border-radius:99px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:20;max-width:90%;text-align:center}
 #toast.on{opacity:1}#toast.e{color:#ff8a99}#toast.o{color:#34d399}
 </style>
+<style>
+#mnt{background:radial-gradient(120% 90% at 50% 0,#0b5f78,#032536 55%,#010b14)!important;overflow:hidden}
+.aq{position:absolute;inset:0;pointer-events:none}
+.aqk{position:relative;background:none!important;border:0!important;box-shadow:none!important;animation:rise 1.2s ease both}
+.aq .w{position:absolute;left:-75%;bottom:-195%;width:250%;aspect-ratio:1;border-radius:43%;background:rgba(34,211,238,.14);animation:spin 14s linear infinite}
+.aq .w2{bottom:-198%;border-radius:40%;animation-duration:19s}.aq .w3{bottom:-201%;border-radius:45%;background:rgba(45,212,191,.2);animation-duration:25s}
+.aq b{position:absolute;bottom:-30px;width:12px;height:12px;border-radius:50%;border:1px solid #a5f3fc;background:rgba(165,243,252,.15);animation:bub 9s ease-in infinite}
+.aq b:nth-of-type(1){left:10%}.aq b:nth-of-type(2){left:26%;animation-delay:2s;width:7px;height:7px}.aq b:nth-of-type(3){left:45%;animation-delay:4s;width:18px;height:18px}.aq b:nth-of-type(4){left:63%;animation-delay:1s}.aq b:nth-of-type(5){left:78%;animation-delay:5s;width:8px;height:8px}.aq b:nth-of-type(6){left:90%;animation-delay:3s}
+.orb{width:130px;height:130px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;font-size:56px;background:radial-gradient(circle at 35% 30%,#a5f3fc55,#0891b233 60%,transparent);border:2px solid #67e8f9;box-shadow:0 0 45px #22d3ee88,inset 0 0 35px #22d3ee55;animation:float 4s ease-in-out infinite}
+.shine{font-size:27px;margin:0 0 10px;background:linear-gradient(90deg,#22d3ee,#fff,#2dd4bf,#22d3ee);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
+.load{width:200px;height:4px;margin:22px auto 12px;border-radius:4px;background:#ffffff1f;overflow:hidden}.load s{display:block;width:40%;height:100%;background:linear-gradient(90deg,transparent,#67e8f9,transparent);animation:load 1.8s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes bub{0%{transform:none;opacity:0}15%{opacity:1}100%{transform:translateY(-105vh);opacity:0}}@keyframes float{50%{transform:translateY(-12px)}}@keyframes shine{to{background-position:-300% 0}}@keyframes load{from{transform:translateX(-120%)}to{transform:translateX(260%)}}@keyframes rise{from{opacity:0;transform:translateY(30px)}}
+</style>
+<style>.hero::before{opacity:1!important;filter:brightness(2) saturate(1.7);-webkit-mask-image:radial-gradient(circle,#000 45%,transparent 76%)!important;mask-image:radial-gradient(circle,#000 45%,transparent 76%)!important}.cb{box-shadow:0 0 0 3px #fff,0 0 40px #7a5cff,0 0 110px 20px #c450ff!important}.cb.on{box-shadow:0 0 0 3px #fff,0 0 40px #22e07a,0 0 110px 25px #22e07a!important}</style>
 </head>
 <body>
 <div class="app">
@@ -220,7 +234,8 @@ html.lock,html.lock body{overflow:hidden;height:100%;min-height:0;overscroll-beh
   <div class="row2"><button class="pb" id="edsave" type="button">حفظ</button><button class="sb" id="edcancel" type="button">إلغاء</button></div>
 </div></div>
 <div id="toast"></div>
-<div class="gate" id="mnt" style="z-index:60"><div class="gk"><div style="font-size:56px">🛠</div><h2 style="margin:8px 0 6px;font-size:24px">التطبيق تحت الصيانة</h2><p class="mut" id="mntm" style="white-space:pre-wrap;line-height:1.9;margin:0"></p><p class="mut" style="font-size:12px;margin-top:14px">يرجع تلقائياً بعد انتهاء الصيانة</p></div></div>
+<div class="gate" id="mnt" style="z-index:60"><div class="aq"><i class="w"></i><i class="w w2"></i><i class="w w3"></i><b></b><b></b><b></b><b></b><b></b><b></b></div>
+<div class="gk aqk"><div class="orb"><span>🛠</span></div><h2 class="shine">التطبيق تحت الصيانة</h2><p class="mut" id="mntm" style="white-space:pre-wrap;line-height:1.9;margin:0"></p><div class="load"><s></s></div><p class="mut" style="font-size:13px">يرجع تلقائياً بعد انتهاء الصيانة</p></div></div>
 <div class="modal" id="ntc" style="z-index:50"><div class="mb"><h2 id="ntt" style="margin:0 0 10px;font-size:18px">📢 إشعار</h2><p id="ntm" style="line-height:1.9;white-space:pre-wrap;margin:0 0 4px"></p><div class="row2"><button class="pb" id="ntok" type="button">حسناً</button></div></div></div>
 <style>
 #lan{display:none;position:fixed;left:0;right:0;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:50;text-align:center;overflow:hidden;pointer-events:none}
@@ -636,6 +651,7 @@ function applyStatus(s){
     if(state!=="off"){if(window.Android)Android.disconnect();state="off";render()}
   }else $("mnt").className="gate";
   var n=s.notice;
+  if(n&&!n.msg&&!n.title)$("ntc").className="modal"; // الأدمن سحب الإشعار
   if(n&&n.id>sget("notice_seen",0)&&(n.msg||n.title)){
     $("ntt").textContent=n.title||"📢 إشعار";$("ntm").textContent=n.msg||"";$("ntc").className="modal on";sset("notice_seen",n.id);
   }

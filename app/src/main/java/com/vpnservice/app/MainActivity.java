@@ -44,6 +44,11 @@ public class MainActivity extends Activity {
         web.setVerticalScrollBarEnabled(false);
         web.setWebViewClient(new WebViewClient() {
             @Override
+            public void onPageFinished(WebView v, String url) {
+                WebUpdate.check(getApplicationContext(), v);
+            }
+
+            @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 Uri u = r.getUrl();
                 String sc = u.getScheme();
@@ -74,7 +79,8 @@ public class MainActivity extends Activity {
                         .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).build());
             }
         } catch (Exception ignored) { }
-        web.loadUrl("file:///android_asset/index.html");
+        WebUpdate.load(this, web);
+        WebUpdate.fetch(getApplicationContext());
     }
 
     private void go() {

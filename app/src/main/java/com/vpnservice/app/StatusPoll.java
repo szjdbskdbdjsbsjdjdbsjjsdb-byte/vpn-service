@@ -22,6 +22,9 @@ final class StatusPoll {
         try {
             JSONObject n = new JSONObject(json).optJSONObject("notice");
             if (n != null) {
+                if (n.optString("title", "").isEmpty() && n.optString("msg", "").isEmpty()) {
+                    ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).cancel(77);
+                }
                 int id = n.optInt("id", 0);
                 if (id > p.getInt("notified", 0)) {
                     p.edit().putInt("notified", id).apply();
@@ -47,7 +50,7 @@ final class StatusPoll {
             Notification n = new Notification.Builder(c, "notice").setContentTitle(title).setContentText(msg)
                     .setStyle(new Notification.BigTextStyle().bigText(msg))
                     .setSmallIcon(android.R.drawable.ic_dialog_info).setContentIntent(pi).setAutoCancel(true).build();
-            nm.notify((int) (System.currentTimeMillis() % 100000) + 100, n);
+            nm.notify(77, n);
         } catch (Exception ignored) { }
     }
 }
