@@ -577,7 +577,7 @@ $("gcancel").onclick=function(){$("gate").className="gate"};
 $("addc").onclick=function(){$("gcode").value="";gateShow("",true)};
 actCheck();setTimeout(actCheck,0);setInterval(actCheck,10000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)actCheck()});
-var APP_VERSION=(window.Android&&Android.version&&Android.version())||24,SURL="",updDismissed=false,updUrl="",updState=0;
+var APP_VERSION=(window.Android&&Android.version&&Android.version())||27,SURL="",updDismissed=false,updUrl="",updState=0;
 // التحديث مرة وحدة: إذا المستخدم ضغط تحديث وبعدها ارتفع رقم التطبيق، نعتبره منتهي
 var updNow="";
 function updKey(u){return u.version+"|"+u.url}
