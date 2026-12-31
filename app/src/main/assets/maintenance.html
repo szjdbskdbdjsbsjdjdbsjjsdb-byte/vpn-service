@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>VPN service</title>
+<style>
+*{margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:radial-gradient(circle at 50% 35%,#0a2a4a,#02060f 70%)}
+body{font-family:sans-serif;color:#eaf6ff;text-align:center;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+main{position:fixed;left:0;right:0;bottom:7%;padding:0 20px;pointer-events:none}
+h1{font-size:29px;background:linear-gradient(90deg,#38e1ff,#fff,#a78bfa,#38e1ff);background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:s 4s linear infinite}
+#t{min-height:30px;margin:10px 0;color:#b9dcf5}
+.bar{width:220px;height:6px;margin:12px auto 8px;border-radius:6px;background:#ffffff1c;overflow:hidden}
+#p{display:block;height:100%;width:0;background:linear-gradient(90deg,#38e1ff,#a78bfa)}
+@keyframes s{to{background-position:-300%}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<main><h1>التطبيق تحت الصيانة</h1><div id="t"></div><div class="bar"><i id="p"></i></div></main>
+<script>
+var c=document.getElementById("c"),x=c.getContext("2d"),W,H,R=Math.random,rot=0,vel=.004,drag=null;
+function size(){var d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}
+size();onresize=size;
+function v(lat,lon){lat*=Math.PI/180;lon*=Math.PI/180;return[Math.cos(lat)*Math.sin(lon),-Math.sin(lat),Math.cos(lat)*Math.cos(lon)]}
+// القارات تقريبية: [خط العرض, خط الطول, نصف قطر عرضي, نصف قطر طولي]
+var land=[[55,-105,18,42],[38,-97,14,28],[20,-100,9,12],[72,-40,11,18],[-10,-60,20,22],[-35,-65,17,9],[8,20,27,28],[-20,25,17,15],[50,15,14,25],[55,70,18,55],[62,120,13,48],[33,48,13,20],[22,79,14,11],[35,105,16,22],[8,105,11,12],[-3,115,5,22],[-25,134,13,20]],dots=[];
+for(var a=-60;a<80;a+=2.6)for(var o=-180;o<180;o+=2.6/Math.max(.3,Math.cos(a*Math.PI/180)))
+  if(land.some(function(l){var p=(a-l[0])/l[2],q=(o-l[1])/l[3];return p*p+q*q<1+Math.sin(a*.7)*Math.cos(o*.5)*.35}))dots.push(v(a,o));
+var cities=[[33.3,44.4],[51.5,0],[40.7,-74],[35.7,139.7],[25.2,55.3],[52.5,13.4],[1.3,103.8],[-23.5,-46.6],[-33.9,151]].map(function(p){return v(p[0],p[1])});
+var stars=[];for(var i=0;i<170;i++)stars.push([R(),R(),R()*1.2,R()*6]);
+function pr(p,cx,cy,r){var s=Math.sin(rot),k=Math.cos(rot),X=p[0]*k+p[2]*s,Z=p[2]*k-p[0]*s,t=.38,Y=p[1]*Math.cos(t)+Z*Math.sin(t),z=Z*Math.cos(t)-p[1]*Math.sin(t);return[cx+X*r,cy+Y*r,z]}
+function dot(a,b,r,col){x.fillStyle=col;x.beginPath();x.arc(a,b,r,0,7);x.fill()}
+function draw(ms){
+  var t=ms/1000,cx=W/2,cy=H*.34,r=Math.min(W*.4,H*.25);
+  if(!drag){rot+=vel;vel+=(.004-vel)*.02}
+  x.clearRect(0,0,W,H);
+  stars.forEach(function(s){dot(s[0]*W,s[1]*H,s[2],"rgba(255,255,255,"+(.3+.4*Math.sin(t*2+s[3]))+")")});
+  var g=x.createRadialGradient(cx,cy,r*.9,cx,cy,r*1.35);g.addColorStop(0,"rgba(56,190,255,.55)");g.addColorStop(1,"transparent");dot(cx,cy,r*1.35,g);
+  g=x.createRadialGradient(cx-r*.45,cy-r*.45,r*.1,cx,cy,r);g.addColorStop(0,"#1f6fb5");g.addColorStop(.6,"#0a2f63");g.addColorStop(1,"#030c24");dot(cx,cy,r,g);
+  dots.forEach(function(p){var q=pr(p,cx,cy,r);if(q[2]>0)dot(q[0],q[1],.6+q[2]*1.1,"rgba(120,240,190,"+(.2+q[2]*.75)+")")});
+  cities.forEach(function(A,i){
+    var B=cities[(i+3)%cities.length],last=null,head=(t*.28+i*.13)%1;
+    for(var n=0;n<=40;n++){var f=n/40,m=[0,1,2].map(function(j){return A[j]*(1-f)+B[j]*f}),L=Math.hypot(m[0],m[1],m[2])||1,h=(1+Math.sin(f*Math.PI)*.28)/L,q=pr([m[0]*h,m[1]*h,m[2]*h],cx,cy,r);
+      var near=Math.abs(f-head)<.09;
+      if(last&&q[2]>0){x.strokeStyle=near?"#fff":"rgba(120,160,255,.28)";x.lineWidth=near?2.4:1;x.beginPath();x.moveTo(last[0],last[1]);x.lineTo(q[0],q[1]);x.stroke()}
+      last=q}
+    var q=pr(A,cx,cy,r);if(q[2]>0){var w=(t+i*.3)%1;dot(q[0],q[1],3,"#fff");x.strokeStyle="rgba(56,225,255,"+(1-w)+")";x.beginPath();x.arc(q[0],q[1],3+w*12,0,7);x.stroke()}
+  });
+  var e=t*.9;x.strokeStyle="rgba(167,139,250,.35)";x.beginPath();x.ellipse(cx,cy,r*1.3,r*.38,-.35,0,7);x.stroke();
+  var ex=Math.cos(e)*r*1.3,ey=Math.sin(e)*r*.38,sx=cx+ex*Math.cos(-.35)-ey*Math.sin(-.35),sy=cy+ex*Math.sin(-.35)+ey*Math.cos(-.35);
+  if(Math.sin(e)>0||Math.hypot(sx-cx,sy-cy)>r){x.font="20px sans-serif";x.fillText("🛰️",sx-10,sy+7)}
+  document.getElementById("p").style.width=(t*14%100)+"%";
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+c.onpointerdown=function(e){drag=e.clientX};
+onpointermove=function(e){if(drag!==null){vel=(e.clientX-drag)*.006;rot+=vel;drag=e.clientX}};
+onpointerup=onpointercancel=function(){drag=null};
+var L=["نحدّث السيرفرات حول العالم 🌍","نقوي سرعة الاتصال ⚡","نشدد الحماية 🛡","راجعين أقوى ✨"],n=0,k=0,el=document.getElementById("t");
+setInterval(function(){var s=Array.from(L[n]);el.textContent=s.slice(0,++k).join("");if(k>s.length+22){k=0;n=(n+1)%L.length}},70);
+var custom="";addEventListener("message",function(e){custom=String(e.data||"");if(custom)L=[custom];k=0;n=0});
+</script>
+</body>
+</html>

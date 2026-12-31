@@ -25,6 +25,7 @@ import java.net.InetSocketAddress;
 import java.net.Socket;
 
 public class MainActivity extends Activity {
+    private android.webkit.ValueCallback<Uri[]> picker;
     private WebView web;
     private String pending;
 
@@ -39,6 +40,20 @@ public class MainActivity extends Activity {
         setContentView(web);
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
+        web.setWebChromeClient(new android.webkit.WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView v, android.webkit.ValueCallback<Uri[]> cb, FileChooserParams params) {
+                if (picker != null) picker.onReceiveValue(null);
+                picker = cb;
+                try { startActivityForResult(params.createIntent(), 77); }
+                catch (Exception e) { picker = null; return false; }
+                return true;
+            }
+        });
+        web.getSettings().setTextZoom(100); // ما يتأثر بحجم خط التلفون
+        web.getSettings().setSupportZoom(false);
+        web.getSettings().setBuiltInZoomControls(false);
+        web.getSettings().setDisplayZoomControls(false);
         web.setBackgroundColor(0xFF0F1226);
         web.setOverScrollMode(android.view.View.OVER_SCROLL_NEVER);
         web.setVerticalScrollBarEnabled(false);
@@ -92,6 +107,11 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int r, int c, Intent d) {
         super.onActivityResult(r, c, d);
+        if (r == 77) { // اختيار صورة للشكوى
+            if (picker != null) picker.onReceiveValue(android.webkit.WebChromeClient.FileChooserParams.parseResult(c, d));
+            picker = null;
+            return;
+        }
         if (r == 1) {
             if (c == RESULT_OK) go(); else VpnSvc.emit("off", "");
         }
